@@ -26,6 +26,9 @@ public class ConfigBean {
     private ParcelBean parcelBean;
 
     @EJB
+    private SensorBean sensorBean;
+
+    @EJB
     private VolumeBean volumeBean;
 
     @EJB
@@ -52,6 +55,14 @@ public class ConfigBean {
             productBean.create(2, "Televisão Modelo ABC", 15);
             productBean.create(3, "Wiska", 10);
             productBean.create(4, "Gato FIFA", 11);
+
+            // Sensores
+            sensorBean.create("sen_temp_000", "temperatura", true);
+            sensorBean.create("sen_gps_001", "gps", true);
+            sensorBean.create("sen_ace_001", "aceleracao", true);
+            sensorBean.create("sen_temp_001", "temperatura", true);
+            sensorBean.create("sen_gps_002", "gps", true);
+            sensorBean.create("sen_ace_002", "aceleracao", true);
 
             // Encomenda 1 (Maria - entregue, sensor desativado automaticamente)
             parcelBean.create(1, "em distribuição", LocalDate.of(2026, 10, 12), "maria");

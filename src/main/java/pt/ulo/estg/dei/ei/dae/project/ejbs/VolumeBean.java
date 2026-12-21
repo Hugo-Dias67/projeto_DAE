@@ -49,8 +49,14 @@ public class VolumeBean {
 
         if (sensors != null) {
             for (SensorDTO s : sensors) {
-                if (entityManager.find(Sensor.class, s.getId()) != null) {
-                    throw new MyEntityExistsException("Sensor with id " + s.getId() + " already exists.");
+                Sensor sensor = entityManager.find(Sensor.class, s.getId());
+                if (sensor == null) {
+                    throw new MyEntityNotFoundException("Sensor with id " + s.getId() + " not found.");
+                }
+                if (sensor.getVolume() != null) {
+                    throw new MyEntityExistsException(
+                            "Sensor with id " + s.getId() + " is already assigned to volume " + sensor.getVolume().getId() + "."
+                    );
                 }
             }
         }
@@ -69,9 +75,9 @@ public class VolumeBean {
 
             if (sensors != null) {
                 for (SensorDTO s : sensors) {
-                    var sensor = new Sensor(s.getId(), s.getType(), true);
+                    Sensor sensor = entityManager.find(Sensor.class, s.getId());
+                    sensor.setStatus(true);
                     volume.addSensor(sensor);
-                    entityManager.persist(sensor);
                 }
             }
 

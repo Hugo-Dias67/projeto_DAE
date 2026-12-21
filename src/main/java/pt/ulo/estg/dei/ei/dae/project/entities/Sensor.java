@@ -37,7 +37,6 @@ public class Sensor {
 
     @ManyToOne
     @JoinColumn(name = "volume_id")
-    @NotNull
     private Volume volume;
 
     @OneToMany(mappedBy = "sensor")
