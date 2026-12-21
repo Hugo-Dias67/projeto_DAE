@@ -21,7 +21,7 @@ public class Alert {
     private String managerMessage;
 
     @NotNull
-    private String userMessage;
+    private String clientMessage;
 
     @NotNull
     private LocalDateTime timestamp;
@@ -32,9 +32,9 @@ public class Alert {
     public Alert() {
     }
 
-    public Alert(String managerMessage, String userMessage, LocalDateTime timestamp) {
+    public Alert(String managerMessage, String clientMessage, LocalDateTime timestamp) {
         this.managerMessage = managerMessage;
-        this.userMessage = userMessage;
+        this.clientMessage = clientMessage;
         this.timestamp = timestamp;
     }
 
@@ -54,12 +54,12 @@ public class Alert {
         this.managerMessage = managerMessage;
     }
 
-    public String getUserMessage() {
-        return userMessage;
+    public String getClientMessage() {
+        return clientMessage;
     }
 
-    public void setUserMessage(String userMessage) {
-        this.userMessage = userMessage;
+    public void setClientMessage(String clientMessage) {
+        this.clientMessage = clientMessage;
     }
 
     public LocalDateTime getTimestamp() {

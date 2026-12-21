@@ -9,8 +9,8 @@ import java.util.List;
 @Entity
 @NamedQueries({
         @NamedQuery(
-                name = "getAllSensors",
-                query = "SELECT s FROM Sensor s ORDER BY s.id" // JPQL
+                name = "getAllSensorsActive",
+                query = "SELECT s FROM Sensor s WHERE s.state = true ORDER BY s.id" // JPQL
         )
 })
 public class Sensor {
@@ -21,7 +21,7 @@ public class Sensor {
     @NotNull
     private String type;
 
-    private boolean state;
+    private boolean status;
 
     @ManyToOne
     private Volume volume;
@@ -32,10 +32,10 @@ public class Sensor {
     public Sensor() {
     }
 
-    public Sensor(int id, String type, boolean state) {
+    public Sensor(int id, String type, boolean status) {
         this.id = id;
         this.type = type;
-        this.state = state;
+        this.status = status;
     }
 
     public int getId() {
@@ -54,12 +54,12 @@ public class Sensor {
         this.type = type;
     }
 
-    public boolean getState() {
-        return state;
+    public boolean getStatus() {
+        return status;
     }
 
-    public void setState(boolean state) {
-        this.state = state;
+    public void setStatus(boolean status) {
+        this.status = status;
     }
 
     public Volume getVolume() {

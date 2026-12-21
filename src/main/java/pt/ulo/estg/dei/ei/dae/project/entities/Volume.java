@@ -16,15 +16,15 @@ import java.util.List;
 public class Volume {
 
     @Id
-    private long id;
+    private int id;
 
     @NotNull
     private String packageType;
 
-    private String state;
+    private String status;
 
     @ManyToOne
-    @JoinColumn(name = "parcel_id")
+    @JoinColumn(name = "parcel")
     private Parcel parcel;
 
     @OneToMany(mappedBy = "volume")
@@ -35,4 +35,84 @@ public class Volume {
 
     @OneToMany(mappedBy = "volume")
     private List<Alert> alerts = new ArrayList<>();
+
+    public Volume() {
+    }
+
+    public Volume(int id, String packageType, String status) {
+        this.id = id;
+        this.packageType = packageType;
+        this.status = status;
+    }
+
+    public int getId() {
+        return id;
+    }
+
+    public void setId(int id) {
+        this.id = id;
+    }
+
+    public String getPackageType() {
+        return packageType;
+    }
+
+    public void setPackageType(String packageType) {
+        this.packageType = packageType;
+    }
+
+    public String getStatus() {
+        return status;
+    }
+
+    public void setStatus(String status) {
+        this.status = status;
+    }
+
+    public Parcel getParcel() {
+        return parcel;
+    }
+
+    public void setParcel(Parcel parcel) {
+        this.parcel = parcel;
+    }
+
+    public List<Product> getProducts() {
+        return products;
+    }
+
+    public void setProducts(List<Product> products) {
+        this.products = products;
+    }
+
+    public List<Sensor> getSensors() {
+        return sensors;
+    }
+
+    public void setSensors(List<Sensor> sensors) {
+        this.sensors = sensors;
+    }
+
+    public List<Alert> getAlerts() {
+        return alerts;
+    }
+
+    public void setAlerts(List<Alert> alerts) {
+        this.alerts = alerts;
+    }
+
+    public void addProduct(Product product) {
+        products.add(product);
+        product.setVolume(this);
+    }
+
+    public void addSensor(Sensor sensor) {
+        sensors.add(sensor);
+        sensor.setVolume(this);
+    }
+
+    public void addAlert(Alert alert) {
+        alerts.add(alert);
+        alert.setVolume(this);
+    }
 }

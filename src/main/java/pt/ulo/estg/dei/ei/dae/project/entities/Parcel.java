@@ -17,10 +17,10 @@ import java.util.List;
 public class Parcel {
 
     @Id
-    private long id;
+    private int id;
 
     @NotNull
-    private String state;
+    private String status;
 
     private LocalDate expeditionDate;
 
@@ -34,28 +34,28 @@ public class Parcel {
     public Parcel() {
     }
 
-    public Parcel(long id, String state, LocalDate expeditionDate, Client client, List<Volume> volumes) {
+    public Parcel(int id, String status, LocalDate expeditionDate, Client client, List<Volume> volumes) {
         this.id = id;
-        this.state = state;
+        this.status = status;
         this.expeditionDate = expeditionDate;
         this.client = client;
         this.volumes = volumes;
     }
 
-    public long getId() {
+    public int getId() {
         return id;
     }
 
-    public void setId(long id) {
+    public void setId(int id) {
         this.id = id;
     }
 
-    public String getState() {
-        return state;
+    public String getStatus() {
+        return status;
     }
 
-    public void setState(String state) {
-        this.state = state;
+    public void setStatus(String status) {
+        this.status = status;
     }
 
     public LocalDate getExpeditionDate() {
@@ -80,5 +80,12 @@ public class Parcel {
 
     public void setVolumes(List<Volume> volumes) {
         this.volumes = volumes;
+    }
+
+    public boolean hasAlert() {
+        if (volumes == null) {
+            return false;
+        }
+        return volumes.stream().anyMatch(v -> v.getAlerts() != null && !v.getAlerts().isEmpty());
     }
 }

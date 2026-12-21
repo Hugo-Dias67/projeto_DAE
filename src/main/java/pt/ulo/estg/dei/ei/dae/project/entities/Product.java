@@ -13,7 +13,7 @@ import jakarta.validation.constraints.NotNull;
 public class Product {
 
     @Id
-    private long id;
+    private int id;
 
     @NotNull
     private String name;
@@ -26,17 +26,17 @@ public class Product {
     public Product() {
     }
 
-    public Product(long id, String name, int quantity) {
+    public Product(int id, String name, int quantity) {
         this.id = id;
         this.name = name;
         this.quantity = quantity;
     }
 
-    public long getId() {
+    public int getId() {
         return id;
     }
 
-    public void setId(long id) {
+    public void setId(int id) {
         this.id = id;
     }
 
