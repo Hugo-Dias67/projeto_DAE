@@ -1,7 +1,6 @@
 package pt.ulo.estg.dei.ei.dae.project.dtos;
 
 import pt.ulo.estg.dei.ei.dae.project.entities.Parcel;
-import pt.ulo.estg.dei.ei.dae.project.entities.Volume;
 
 import java.io.Serializable;
 import java.time.LocalDate;

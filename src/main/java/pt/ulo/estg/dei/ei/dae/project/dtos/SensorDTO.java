@@ -1,6 +1,5 @@
 package pt.ulo.estg.dei.ei.dae.project.dtos;
 
-import pt.ulo.estg.dei.ei.dae.project.entities.Measurement;
 import pt.ulo.estg.dei.ei.dae.project.entities.Sensor;
 
 import java.io.Serializable;

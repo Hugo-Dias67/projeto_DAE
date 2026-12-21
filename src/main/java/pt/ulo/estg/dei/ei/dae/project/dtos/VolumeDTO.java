@@ -1,6 +1,5 @@
 package pt.ulo.estg.dei.ei.dae.project.dtos;
 
-import pt.ulo.estg.dei.ei.dae.project.entities.Sensor;
 import pt.ulo.estg.dei.ei.dae.project.entities.Volume;
 
 import java.io.Serializable;

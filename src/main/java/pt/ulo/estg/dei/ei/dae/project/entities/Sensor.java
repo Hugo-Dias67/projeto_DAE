@@ -10,7 +10,7 @@ import java.util.List;
 @NamedQueries({
         @NamedQuery(
                 name = "getAllSensorsActive",
-                query = "SELECT s FROM Sensor s WHERE s.state = true ORDER BY s.id" // JPQL
+                query = "SELECT s FROM Sensor s WHERE s.status = true ORDER BY s.id" // JPQL
         )
 })
 public class Sensor {

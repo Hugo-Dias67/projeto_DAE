@@ -17,23 +17,12 @@ import java.util.List;
 })
 public class Manager extends User{
 
-    @OneToMany(mappedBy = "manager")
-    private List<Parcel> parcels = new ArrayList<>();
-
     public Manager() {
         super();
     }
 
     public Manager(String username, String password, String name, String email) {
         super(username, password, name, email);
-    }
-
-    public List<Parcel> getParcels() {
-        return parcels;
-    }
-
-    public void setParcels(List<Parcel> parcels) {
-        this.parcels = parcels;
     }
 
     public String role() {
