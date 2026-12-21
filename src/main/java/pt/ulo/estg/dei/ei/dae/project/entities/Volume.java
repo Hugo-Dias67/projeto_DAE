@@ -24,10 +24,22 @@ public class Volume {
     private String status;
 
     @ManyToOne
-    @JoinColumn(name = "parcel")
+    @JoinColumn(name = "parcel_id")
+    @NotNull
     private Parcel parcel;
 
-    @OneToMany(mappedBy = "volume")
+    @ManyToMany
+    @JoinTable(
+            name = "volume_product",
+            joinColumns = @JoinColumn(
+                    name = "volume_id",
+                    referencedColumnName = "id"
+            ),
+            inverseJoinColumns = @JoinColumn(
+                    name = "product_id",
+                    referencedColumnName = "id"
+            )
+    )
     private List<Product> products = new ArrayList<>();
 
     @OneToMany(mappedBy = "volume")
@@ -103,7 +115,6 @@ public class Volume {
 
     public void addProduct(Product product) {
         products.add(product);
-        product.setVolume(this);
     }
 
     public void addSensor(Sensor sensor) {

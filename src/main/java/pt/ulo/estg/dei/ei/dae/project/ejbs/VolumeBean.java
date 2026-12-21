@@ -1,0 +1,122 @@
+package pt.ulo.estg.dei.ei.dae.project.ejbs;
+
+import jakarta.ejb.EJB;
+import jakarta.ejb.Stateless;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
+import jakarta.validation.ConstraintViolationException;
+import pt.ulo.estg.dei.ei.dae.project.dtos.ProductDTO;
+import pt.ulo.estg.dei.ei.dae.project.dtos.SensorDTO;
+import pt.ulo.estg.dei.ei.dae.project.entities.Parcel;
+import pt.ulo.estg.dei.ei.dae.project.entities.Product;
+import pt.ulo.estg.dei.ei.dae.project.entities.Sensor;
+import pt.ulo.estg.dei.ei.dae.project.entities.Volume;
+import pt.ulo.estg.dei.ei.dae.project.exceptions.MyConstraintViolationException;
+import pt.ulo.estg.dei.ei.dae.project.exceptions.MyEntityExistsException;
+import pt.ulo.estg.dei.ei.dae.project.exceptions.MyEntityNotFoundException;
+
+import java.util.ArrayList;
+import java.util.List;
+
+@Stateless
+public class VolumeBean {
+
+    public static final String DELIVERED_STATUS = "entregue ao cliente";
+
+    @PersistenceContext
+    private EntityManager entityManager;
+
+    @EJB
+    private ParcelBean parcelBean;
+
+    public void create(int id, int parcel_id, String packaging_type, String status, List<ProductDTO> products, List<SensorDTO> sensors) throws MyEntityNotFoundException, MyEntityExistsException, MyConstraintViolationException {
+        if (entityManager.find(Volume.class, id) != null) {
+            throw new MyEntityExistsException("Volume with id " + id + " already exists.");
+        }
+
+        Parcel parcel = parcelBean.find(parcel_id);
+        if(parcel == null){
+            throw new MyEntityNotFoundException("Parcel with id " + parcel_id + " not found.");
+        }
+
+        if (products != null) {
+            for (ProductDTO p : products) {
+                if (entityManager.find(Product.class, p.getId()) == null) {
+                    throw new MyEntityNotFoundException("Product with id " + p.getId() + " not found.");
+                }
+            }
+        }
+
+        if (sensors != null) {
+            for (SensorDTO s : sensors) {
+                if (entityManager.find(Sensor.class, s.getId()) != null) {
+                    throw new MyEntityExistsException("Sensor with id " + s.getId() + " already exists.");
+                }
+            }
+        }
+
+        try {
+            var volume = new Volume(id, packaging_type, status);
+            parcel.addVolume(volume);
+            entityManager.persist(volume);
+
+            if (products != null) {
+                for (ProductDTO p : products) {
+                    Product product = entityManager.find(Product.class, p.getId());
+                    volume.addProduct(product);
+                }
+            }
+
+            if (sensors != null) {
+                for (SensorDTO s : sensors) {
+                    var sensor = new Sensor(s.getId(), s.getType(), true);
+                    volume.addSensor(sensor);
+                    entityManager.persist(sensor);
+                }
+            }
+
+            entityManager.flush();
+        } catch (ConstraintViolationException e) {
+            throw new MyConstraintViolationException(e);
+        }
+    }
+
+    public Volume updateStatus(int id, String newStatus) throws MyEntityNotFoundException {
+        Volume volume = find(id);
+        if (volume == null) {
+            throw new MyEntityNotFoundException("Volume with id " + id + " not found.");
+        }
+
+        volume.setStatus(newStatus);
+
+        if (DELIVERED_STATUS.equalsIgnoreCase(newStatus)) {
+            for (Sensor sensor : volume.getSensors()) {
+                sensor.setStatus(false);
+            }
+
+            Parcel parcel = volume.getParcel();
+            boolean allDelivered = parcel.getVolumes().stream().allMatch(v -> DELIVERED_STATUS.equalsIgnoreCase(v.getStatus()));
+            if (allDelivered) {
+                parcel.setStatus(DELIVERED_STATUS);
+            }
+        }
+
+        return volume;
+    }
+
+    public List<Volume> findAll() {
+        // "getAllVolumes" is resolved into the correct JPQL statement.
+        return entityManager.createNamedQuery(
+                "getAllVolumes",
+                Volume.class
+        ).getResultList();
+    }
+
+    public Volume find(int id) throws MyEntityNotFoundException {
+        var volume = entityManager.find(Volume.class, id);
+        if (volume == null) {
+            throw new MyEntityNotFoundException("Volume with id " + id + " not found");
+        }
+        return volume;
+    }
+}

@@ -9,14 +9,26 @@ import java.util.List;
 @Entity
 @NamedQueries({
         @NamedQuery(
-                name = "getAllSensorsActive",
+                name = "getAllSensors",
+                query = "SELECT s FROM Sensor s ORDER BY s.id" // JPQL
+        ),
+        @NamedQuery(
+                name = "getActiveSensors",
                 query = "SELECT s FROM Sensor s WHERE s.status = true ORDER BY s.id" // JPQL
+        ),
+        @NamedQuery(
+                name = "getActiveSensorsByClient",
+                query = "SELECT s FROM Sensor s WHERE s.status = true AND s.volume.parcel.client.username = :username ORDER BY s.id" // JPQL
+        ),
+        @NamedQuery(
+                name = "getAllSensorsByParcel",
+                query = "SELECT s FROM Sensor s WHERE s.volume.parcel.id = :parcelId ORDER BY s.id" // JPQL
         )
 })
 public class Sensor {
 
     @Id
-    private int id;
+    private String id;
 
     @NotNull
     private String type;
@@ -24,6 +36,8 @@ public class Sensor {
     private boolean status;
 
     @ManyToOne
+    @JoinColumn(name = "volume_id")
+    @NotNull
     private Volume volume;
 
     @OneToMany(mappedBy = "sensor")
@@ -32,17 +46,17 @@ public class Sensor {
     public Sensor() {
     }
 
-    public Sensor(int id, String type, boolean status) {
+    public Sensor(String id, String type, boolean status) {
         this.id = id;
         this.type = type;
         this.status = status;
     }
 
-    public int getId() {
+    public String getId() {
         return id;
     }
 
-    public void setId(int id) {
+    public void setId(String id) {
         this.id = id;
     }
 

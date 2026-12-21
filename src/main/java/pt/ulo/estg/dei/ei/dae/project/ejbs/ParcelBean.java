@@ -1,12 +1,75 @@
 package pt.ulo.estg.dei.ei.dae.project.ejbs;
 
+import jakarta.ejb.EJB;
 import jakarta.ejb.Stateless;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
+import jakarta.validation.ConstraintViolationException;
+import pt.ulo.estg.dei.ei.dae.project.entities.Client;
+import pt.ulo.estg.dei.ei.dae.project.entities.Parcel;
+import pt.ulo.estg.dei.ei.dae.project.entities.Sensor;
+import pt.ulo.estg.dei.ei.dae.project.exceptions.MyConstraintViolationException;
+import pt.ulo.estg.dei.ei.dae.project.exceptions.MyEntityNotFoundException;
+
+import java.time.LocalDate;
+import java.util.List;
 
 @Stateless
 public class ParcelBean {
 
     @PersistenceContext
     private EntityManager entityManager;
+
+    @EJB
+    private ClientBean clientBean;
+
+    public void create(int id,String status, LocalDate expeditionDate, String client_username) throws MyEntityNotFoundException, MyConstraintViolationException {
+        Client client = clientBean.find(client_username);
+        if(client == null){
+            throw new MyEntityNotFoundException("Client with username " + client_username + " not found.");
+        }
+
+        try {
+            var parcel = new Parcel(id,status, expeditionDate, client);
+            client.addParcel(parcel);
+            entityManager.persist(parcel);
+            entityManager.flush();
+        } catch (ConstraintViolationException e) {
+            throw new MyConstraintViolationException(e);
+        }
+    }
+
+    public void updateStatus(int id, String status) throws MyEntityNotFoundException {
+        Parcel parcel = find(id);
+        if (parcel == null) {
+            throw new MyEntityNotFoundException("Parcel with id " + id + " not found.");
+        }
+
+        parcel.setStatus(status);
+    }
+
+    public List<Parcel> findAll() {
+        // "getAllParcels" is resolved into the correct JPQL statement.
+        return entityManager.createNamedQuery(
+                "getAllParcels",
+                Parcel.class
+        ).getResultList();
+    }
+
+    public Parcel find(int id) throws MyEntityNotFoundException {
+        var parcel = entityManager.find(Parcel.class, id);
+        if (parcel == null) {
+            throw new MyEntityNotFoundException("Parcel with id " + id + " not found");
+        }
+        return parcel;
+    }
+
+    public List<Sensor> findSensorsByParcel(int parcel_id) {
+        // "getAllSensorsByParcel" is resolved into the correct JPQL statement.
+        return entityManager.createNamedQuery(
+                        "getAllSensorsByParcel",
+                        Sensor.class
+                ).setParameter("parcelId", parcel_id)
+                .getResultList();
+    }
 }

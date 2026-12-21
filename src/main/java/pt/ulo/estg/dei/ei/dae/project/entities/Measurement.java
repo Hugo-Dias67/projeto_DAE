@@ -30,7 +30,8 @@ public class Measurement {
     public Measurement() {
     }
 
-    public Measurement(String value, LocalDateTime timestamp) {
+    public Measurement(int id, String value, LocalDateTime timestamp) {
+        this.id = id;
         this.value = value;
         this.timestamp = timestamp;
     }

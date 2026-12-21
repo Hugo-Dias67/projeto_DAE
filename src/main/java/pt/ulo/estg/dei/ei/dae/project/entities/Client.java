@@ -36,6 +36,10 @@ public class Client extends User{
         this.parcels = parcels;
     }
 
+    public void addParcel(Parcel parcel){
+        parcels.add(parcel);
+    }
+
     public String role() {
         return "CLIENT";
     }

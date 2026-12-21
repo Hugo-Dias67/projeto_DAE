@@ -20,8 +20,6 @@ public class Product {
 
     private int quantity;
 
-    @ManyToOne
-    private Volume volume;
 
     public Product() {
     }
@@ -54,13 +52,5 @@ public class Product {
 
     public void setQuantity(int quantity) {
         this.quantity = quantity;
-    }
-
-    public Volume getVolume() {
-        return volume;
-    }
-
-    public void setVolume(Volume volume) {
-        this.volume = volume;
     }
 }

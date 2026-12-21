@@ -34,12 +34,11 @@ public class Parcel {
     public Parcel() {
     }
 
-    public Parcel(int id, String status, LocalDate expeditionDate, Client client, List<Volume> volumes) {
+    public Parcel(int id, String status, LocalDate expeditionDate, Client client) {
         this.id = id;
         this.status = status;
         this.expeditionDate = expeditionDate;
         this.client = client;
-        this.volumes = volumes;
     }
 
     public int getId() {
@@ -80,6 +79,11 @@ public class Parcel {
 
     public void setVolumes(List<Volume> volumes) {
         this.volumes = volumes;
+    }
+
+    public void addVolume(Volume volume){
+        volumes.add(volume);
+        volume.setParcel(this);
     }
 
     public boolean hasAlert() {

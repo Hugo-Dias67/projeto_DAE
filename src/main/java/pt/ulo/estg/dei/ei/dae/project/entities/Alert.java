@@ -32,7 +32,8 @@ public class Alert {
     public Alert() {
     }
 
-    public Alert(String managerMessage, String clientMessage, LocalDateTime timestamp) {
+    public Alert(int id, String managerMessage, String clientMessage, LocalDateTime timestamp) {
+        this.id = id;
         this.managerMessage = managerMessage;
         this.clientMessage = clientMessage;
         this.timestamp = timestamp;

@@ -8,11 +8,9 @@ import java.util.stream.Collectors;
 
 public class SensorDTO implements Serializable {
 
-    private int id;
+    private String id, type;
 
     private boolean status;
-
-    private String type;
 
     private int volumeId, parcelId;
 
@@ -21,7 +19,7 @@ public class SensorDTO implements Serializable {
     public SensorDTO() {
     }
 
-    public SensorDTO(int id, String type, boolean status, int volumeId, int parcelId) {
+    public SensorDTO(String id, String type, boolean status, int volumeId, int parcelId) {
         this.id = id;
         this.type = type;
         this.status = status;
@@ -29,11 +27,11 @@ public class SensorDTO implements Serializable {
         this.parcelId = parcelId;
     }
 
-    public int getId() {
+    public String getId() {
         return id;
     }
 
-    public void setId(int id) {
+    public void setId(String id) {
         this.id = id;
     }
 

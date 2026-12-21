@@ -8,6 +8,8 @@ import java.util.stream.Collectors;
 
 public class ProductDTO implements Serializable {
 
+    private int id;
+
     private String name;
 
     private int quantity;
@@ -15,9 +17,18 @@ public class ProductDTO implements Serializable {
     public ProductDTO() {
     }
 
-    public ProductDTO(String name, int quantity) {
+    public ProductDTO(int id, String name, int quantity) {
+        this.id = id;
         this.name = name;
         this.quantity = quantity;
+    }
+
+    public int getId() {
+        return id;
+    }
+
+    public void setId(int id) {
+        this.id = id;
     }
 
     public String getName() {
@@ -39,6 +50,7 @@ public class ProductDTO implements Serializable {
     // Converts an entity Product to a DTO Product class
     public static ProductDTO from(Product product) {
         return new ProductDTO(
+                product.getId(),
                 product.getName(),
                 product.getQuantity()
         );

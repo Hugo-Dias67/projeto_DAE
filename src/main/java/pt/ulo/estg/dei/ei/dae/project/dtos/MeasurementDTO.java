@@ -15,14 +15,14 @@ public class MeasurementDTO implements Serializable {
 
     private LocalDateTime timestamp;
 
-    private String sensorType;
+    private String sensorType, sensorId;
 
-    private int sensorId, volumeId, parcelId;
+    private int volumeId, parcelId;
 
     public MeasurementDTO() {
     }
 
-    public MeasurementDTO(int id, String value, LocalDateTime timestamp, int sensorId, String sensorType, int volumeId, int parcelId) {
+    public MeasurementDTO(int id, String value, LocalDateTime timestamp, String sensorId, String sensorType, int volumeId, int parcelId) {
         this.id = id;
         this.value = value;
         this.timestamp = timestamp;
@@ -56,11 +56,11 @@ public class MeasurementDTO implements Serializable {
         this.timestamp = timestamp;
     }
 
-    public int getSensorId() {
+    public String getSensorId() {
         return sensorId;
     }
 
-    public void setSensorId(int sensorId) {
+    public void setSensorId(String sensorId) {
         this.sensorId = sensorId;
     }
 
