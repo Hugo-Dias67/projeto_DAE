@@ -77,12 +77,22 @@ public class SensorDTO implements Serializable {
 
     // Converts an entity Sensor to a DTO Sensor class
     public static SensorDTO from(Sensor sensor) {
+        int volumeId = 0;
+        int parcelId = 0;
+
+        if (sensor.getVolume() != null) {
+            volumeId = sensor.getVolume().getId();
+            if (sensor.getVolume().getParcel() != null) {
+                parcelId = sensor.getVolume().getParcel().getId();
+            }
+        }
+
         return new SensorDTO(
                 sensor.getId(),
                 sensor.getType(),
                 sensor.getStatus(),
-                sensor.getVolume().getId(),
-                sensor.getVolume().getParcel().getId()
+                volumeId,
+                parcelId
         );
     }
 

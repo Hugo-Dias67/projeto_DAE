@@ -36,7 +36,7 @@ public class AlertBean {
     @EJB
     private EmailBean emailBean;
 
-    public void create(int id, int volume_id, String sensor_id, String value) throws MyEntityExistsException, MyEntityNotFoundException, MyBusinessRuleViolationException, MyConstraintViolationException {
+    public void create(int volume_id, String sensor_id, String value) throws MyEntityExistsException, MyEntityNotFoundException, MyBusinessRuleViolationException, MyConstraintViolationException {
         Volume volume = volumeBean.find(volume_id);
         if(volume == null){
             throw new MyEntityNotFoundException("Volume with id " + volume_id + " not found.");

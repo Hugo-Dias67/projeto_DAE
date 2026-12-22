@@ -11,6 +11,7 @@ import pt.ulo.estg.dei.ei.dae.project.dtos.*;
 import pt.ulo.estg.dei.ei.dae.project.ejbs.SensorBean;
 import pt.ulo.estg.dei.ei.dae.project.entities.Parcel;
 import pt.ulo.estg.dei.ei.dae.project.entities.Sensor;
+import pt.ulo.estg.dei.ei.dae.project.exceptions.MyBusinessRuleViolationException;
 import pt.ulo.estg.dei.ei.dae.project.exceptions.MyConstraintViolationException;
 import pt.ulo.estg.dei.ei.dae.project.exceptions.MyEntityExistsException;
 import pt.ulo.estg.dei.ei.dae.project.exceptions.MyEntityNotFoundException;
@@ -74,8 +75,8 @@ public class SensorService {
 
     @POST
     @Path("/")
-    public Response simulateEvent(SensorImpactRequestDTO sensorImpactRequestDTO) throws MyEntityExistsException, MyConstraintViolationException, MyEntityNotFoundException {
-        sensorBean.simulateEvent(
+    public Response simulateEvent(SensorImpactRequestDTO sensorImpactRequestDTO) throws MyEntityExistsException, MyBusinessRuleViolationException, MyConstraintViolationException, MyEntityNotFoundException {
+        String mensagem = sensorBean.simulateEvent(
                 sensorImpactRequestDTO.getSensorId(),
                 sensorImpactRequestDTO.getParcelId(),
                 sensorImpactRequestDTO.getVolumeId(),
@@ -83,8 +84,16 @@ public class SensorService {
                 sensorImpactRequestDTO.getValue(),
                 sensorImpactRequestDTO.getTimestamp()
         );
+
+        var responseDTO = new SensorImpactResponseDTO(
+                sensorImpactRequestDTO.getParcelId(),
+                sensorImpactRequestDTO.getVolumeId(),
+                mensagem,
+                "Alerta registado no sistema e e-mail enviado com sucesso ao cliente."
+        );
+
         return Response.status(Response.Status.CREATED)
-                .entity(sensorImpactRequestDTO)
+                .entity(responseDTO)
                 .build();
     }
 
