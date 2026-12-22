@@ -99,11 +99,16 @@ public class ParcelBean {
     }
 
     public List<Sensor> findSensorsByParcel(int parcel_id) {
-        // "getAllSensorsByParcel" is resolved into the correct JPQL statement.
-        return entityManager.createNamedQuery(
+        List<Sensor> sensors = entityManager.createNamedQuery(
                         "getAllSensorsByParcel",
                         Sensor.class
                 ).setParameter("parcelId", parcel_id)
                 .getResultList();
+
+        for (Sensor sensor : sensors) {
+            sensor.getMeasurements().size();
+        }
+
+        return sensors;
     }
 }

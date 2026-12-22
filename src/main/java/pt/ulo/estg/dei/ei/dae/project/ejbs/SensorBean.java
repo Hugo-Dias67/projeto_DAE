@@ -61,21 +61,31 @@ public class SensorBean {
         return sensor;
     }
 
-    public List<Sensor> findActive() {
-        // "getActiveSensors" is resolved into the correct JPQL statement.
-        return entityManager.createNamedQuery(
-                "getActiveSensors",
-                Sensor.class
-        ).getResultList();
+    public List<Sensor> findAllActive() {
+        List<Sensor> sensors = entityManager.createNamedQuery(
+                        "getActiveSensors",
+                        Sensor.class
+                ).getResultList();
+
+        for (Sensor sensor : sensors) {
+            sensor.getMeasurements().size();
+        }
+
+        return sensors;
     }
 
     public List<Sensor> findActiveByClient(String clientUsername) {
-        // "getActiveSensorsByClient" is resolved into the correct JPQL statement.
-        return entityManager.createNamedQuery(
-                "getActiveSensorsByClient",
-                Sensor.class
-        ).setParameter("username", clientUsername)
-         .getResultList();
+        List<Sensor> sensors = entityManager.createNamedQuery(
+                        "getActiveSensorsByClient",
+                        Sensor.class
+                ).setParameter("username", clientUsername)
+                .getResultList();
+
+        for (Sensor sensor : sensors) {
+            sensor.getMeasurements().size();
+        }
+
+        return sensors;
     }
 
     public Sensor findWithMeasurements(String id) throws MyEntityNotFoundException {

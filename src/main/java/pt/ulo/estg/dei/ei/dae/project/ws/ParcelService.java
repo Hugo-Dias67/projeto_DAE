@@ -11,6 +11,7 @@ import pt.ulo.estg.dei.ei.dae.project.dtos.*;
 import pt.ulo.estg.dei.ei.dae.project.ejbs.ParcelBean;
 import pt.ulo.estg.dei.ei.dae.project.ejbs.VolumeBean;
 import pt.ulo.estg.dei.ei.dae.project.entities.Parcel;
+import pt.ulo.estg.dei.ei.dae.project.entities.Sensor;
 import pt.ulo.estg.dei.ei.dae.project.entities.Volume;
 import pt.ulo.estg.dei.ei.dae.project.exceptions.MyConstraintViolationException;
 import pt.ulo.estg.dei.ei.dae.project.exceptions.MyEntityExistsException;
@@ -73,6 +74,31 @@ public class ParcelService {
 
         parcelDTO.setVolumes(volumeDTOs);
         return Response.ok(parcelDTO).build();
+    }
+
+    @GET
+    @Path("{id}/sensors")
+    @RolesAllowed({"Client"})
+    public Response getParcelSensors(@PathParam("id") int id) throws MyEntityNotFoundException {
+        var parcel = parcelBean.find(id);
+
+        var principal = securityContext.getUserPrincipal();
+        var isManager = securityContext.isUserInRole("Manager");
+        String username = parcel.getClient().getUsername();
+        if (!isManager && !principal.getName().equals(username)) {
+            throw new ForbiddenException("Parcel " + id + " not authorized for " + principal.getName());
+        }
+
+        List<Sensor> sensors = parcelBean.findSensorsByParcel(id);
+        List<SensorDTO> sensorDTOs = new ArrayList<>();
+
+        for (Sensor sensor : sensors) {
+            var sensorDTO = SensorDTO.from(sensor);
+            sensorDTO.setMeasurements(MeasurementDTO.from(sensor.getMeasurements()));
+            sensorDTOs.add(sensorDTO);
+        }
+
+        return Response.ok(sensorDTOs).build();
     }
 
     @POST
