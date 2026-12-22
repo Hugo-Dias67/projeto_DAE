@@ -15,12 +15,13 @@ const errorMessage = ref('')
 
 onMounted(async () => {
   try {
-    products.value = await $fetch(`${api}/products`, {
+    const data = await $fetch(`${api}/products`, {
       headers: {
         Accept: 'application/json',
         Authorization: `Bearer ${token.value}`,
       },
     })
+    products.value = data.sort((a, b) => a.id - b.id)
   } catch (e) {
     errorMessage.value = e?.data || 'Erro ao carregar produtos.'
   }
