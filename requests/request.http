@@ -35,15 +35,7 @@ Accept: text/plain
 ### =========================================================
 
 ### 1.1 [200 OK] Manager vê volume 1 (maria)
-POST http://localhost:8080/project/api/sensors
-Content-Type: application/json
+GET http://localhost:8080/project/api/sensors
 Authorization: Bearer {{auth_token_manager}}
+Accept: application/json
 
-{
-  "sensorId": "sen_ace_001",
-  "parcelId": 2,
-  "volumeId": 2,
-  "sensorType": "aceleracao",
-  "value": "5 g",
-  "timestamp": "22-12-2026 15:20:00"
-}
