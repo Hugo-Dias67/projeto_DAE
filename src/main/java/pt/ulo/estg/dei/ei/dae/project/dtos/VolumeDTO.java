@@ -8,7 +8,7 @@ import java.util.stream.Collectors;
 
 public class VolumeDTO implements Serializable {
 
-    private int number, parcelId;
+    private int id, number, parcelId;
 
     private String packagingType, status;
 
@@ -21,11 +21,20 @@ public class VolumeDTO implements Serializable {
     public VolumeDTO() {
     }
 
-    public VolumeDTO(String packagingType, int number, String status, int parcelId) {
+    public VolumeDTO(int id, String packagingType, int number, String status, int parcelId) {
+        this.id = id;
         this.packagingType = packagingType;
         this.number = number;
         this.status = status;
         this.parcelId = parcelId;
+    }
+
+    public int getId() {
+        return id;
+    }
+
+    public void setId(int id) {
+        this.id = id;
     }
 
     public int getNumber() {
@@ -87,6 +96,7 @@ public class VolumeDTO implements Serializable {
     // Converts an entity Volume to a DTO Volume class
     public static VolumeDTO from(Volume volume) {
         return new VolumeDTO(
+                volume.getId(),
                 volume.getPackageType(),
                 volume.getNumber(),
                 volume.getStatus(),
