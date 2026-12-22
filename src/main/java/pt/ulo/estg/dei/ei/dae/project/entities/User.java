@@ -10,6 +10,13 @@ import jakarta.validation.constraints.NotBlank;
                 @UniqueConstraint(columnNames = "email")
         }
 )
+@NamedQueries({
+        @NamedQuery(
+                name = "getAllUsers",
+                query = "SELECT u FROM User u ORDER BY u.name" // JPQL
+        )
+})
+
 @Inheritance(strategy = InheritanceType.SINGLE_TABLE)
 public class User {
 

@@ -1,6 +1,6 @@
 <script setup>
 import { useAuthStore } from "~/stores/auth-store.js";
-import { ORDER_STATUSES, getStatusBadgeClass } from '~/utils/status.js'
+import { ORDER_STATUSES, getStatusBadgeClass } from "~/utils/status.js";
 
 definePageMeta({
   middleware: "auth",
@@ -30,7 +30,10 @@ async function fetchVolume() {
       },
     });
     volume.value = data;
-    newStatus.value = data.status;
+    const match = ORDER_STATUSES.find(
+      (s) => s.toLowerCase() === data.status?.toLowerCase(),
+    );
+    newStatus.value = match || data.status;
   } catch (e) {
     errorMessage.value = e?.data || "Erro ao carregar volume.";
   }
