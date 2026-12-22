@@ -1,4 +1,7 @@
 <script setup>
+definePageMeta({
+  middleware: 'auth'
+})
 const config = useRuntimeConfig()
 const api = config.public.apiBase
 

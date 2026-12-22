@@ -1,21 +1,28 @@
 <script setup>
-import { useAuthStore } from '~/stores/auth-store.js'
+import { useAuthStore } from "~/stores/auth-store.js";
 
-const router = useRouter()
-const authStore = useAuthStore()
-const { user } = storeToRefs(authStore)
+const router = useRouter();
+const authStore = useAuthStore();
+const { user } = storeToRefs(authStore);
 
 function logout() {
-  authStore.logout()
-  router.push('/')
+  authStore.logout();
+  router.push("/");
 }
 </script>
 
 <template>
   <div class="min-h-screen bg-slate-50 text-slate-800">
-    <header class="sticky top-0 z-10 border-b border-slate-200 bg-white/90 backdrop-blur">
-      <div class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 px-5 py-3.5">
-        <nuxt-link to="/" class="text-lg font-bold tracking-tight text-slate-900">
+    <header
+      class="sticky top-0 z-10 border-b border-slate-200 bg-white/90 backdrop-blur"
+    >
+      <div
+        class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 px-5 py-3.5"
+      >
+        <nuxt-link
+          to="/"
+          class="text-lg font-bold tracking-tight text-slate-900"
+        >
           DAE Project
         </nuxt-link>
 
@@ -34,7 +41,14 @@ function logout() {
           >
             API Tester
           </nuxt-link>
-
+          <nuxt-link
+            v-if="user?.role === 'MANAGER'"
+            to="/manager"
+            class="rounded-lg px-3 py-1.5 text-sm font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-900"
+            active-class="bg-blue-50 text-blue-700"
+          >
+            Manager
+          </nuxt-link>
           <nuxt-link
             v-if="!user"
             to="/auth/login"
@@ -44,7 +58,9 @@ function logout() {
           </nuxt-link>
 
           <template v-else>
-            <div class="flex items-center gap-2 rounded-full border border-slate-200 bg-slate-100 px-3 py-1 text-sm font-medium text-slate-700">
+            <div
+              class="flex items-center gap-2 rounded-full border border-slate-200 bg-slate-100 px-3 py-1 text-sm font-medium text-slate-700"
+            >
               <span>{{ user.name || user.username }}</span>
               <span
                 v-if="user.role"
