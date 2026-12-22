@@ -80,12 +80,14 @@ public class ParcelService {
     @Path("{id}/sensors")
     @RolesAllowed({"Client"})
     public Response getParcelSensors(@PathParam("id") int id) throws MyEntityNotFoundException {
-        var parcel = parcelBean.find(id);
+        if (securityContext.isUserInRole("Manager")) {
+            throw new ForbiddenException("Managers are not authorized to access this endpoint.");
+        }
 
+        var parcel = parcelBean.find(id);
         var principal = securityContext.getUserPrincipal();
-        var isManager = securityContext.isUserInRole("Manager");
         String username = parcel.getClient().getUsername();
-        if (!isManager && !principal.getName().equals(username)) {
+        if (!principal.getName().equals(username)) {
             throw new ForbiddenException("Parcel " + id + " not authorized for " + principal.getName());
         }
 
@@ -108,7 +110,6 @@ public class ParcelService {
             return Response.status(Response.Status.BAD_REQUEST).entity("Parcel data is required.").build();
         }
         parcelBean.create(
-                parcelDTO.getId(),
                 parcelDTO.getStatus(),
                 parcelDTO.getExpeditionDate(),
                 parcelDTO.getClientName()

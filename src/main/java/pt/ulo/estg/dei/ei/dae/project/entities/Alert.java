@@ -15,6 +15,7 @@ import java.time.LocalDateTime;
 public class Alert {
 
     @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int id;
 
     @NotNull
@@ -32,8 +33,7 @@ public class Alert {
     public Alert() {
     }
 
-    public Alert(int id, String managerMessage, String clientMessage, String timestamp) {
-        this.id = id;
+    public Alert(String managerMessage, String clientMessage, String timestamp) {
         this.managerMessage = managerMessage;
         this.clientMessage = clientMessage;
         this.timestamp = timestamp;

@@ -15,6 +15,7 @@ import java.time.LocalDateTime;
 public class Measurement {
 
     @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int id;
 
     @NotNull
@@ -30,8 +31,7 @@ public class Measurement {
     public Measurement() {
     }
 
-    public Measurement(int id, String value, String timestamp) {
-        this.id = id;
+    public Measurement(String value, String timestamp) {
         this.value = value;
         this.timestamp = timestamp;
     }

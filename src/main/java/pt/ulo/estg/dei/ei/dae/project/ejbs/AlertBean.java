@@ -36,7 +36,7 @@ public class AlertBean {
     @EJB
     private EmailBean emailBean;
 
-    public void create(int id, int volume_id, String sensor_id, int measurement_id, String value) throws MyEntityExistsException, MyEntityNotFoundException, MyBusinessRuleViolationException, MyConstraintViolationException {
+    public void create(int id, int volume_id, String sensor_id, String value) throws MyEntityExistsException, MyEntityNotFoundException, MyBusinessRuleViolationException, MyConstraintViolationException {
         Volume volume = volumeBean.find(volume_id);
         if(volume == null){
             throw new MyEntityNotFoundException("Volume with id " + volume_id + " not found.");
@@ -56,7 +56,7 @@ public class AlertBean {
         }
 
         String now = LocalDateTime.now().toString();
-        measurementBean.create(measurement_id, sensor_id, value, now);
+        measurementBean.create(sensor_id, value, now);
 
         Parcel parcel = volume.getParcel();
         String productNames = volume.getProducts().stream().map(Product::getName).collect(Collectors.joining(", "));
@@ -69,7 +69,7 @@ public class AlertBean {
         String clientMessage = "O produto " + productNames + " que tinha encomendado sofreu um forte impacto.";
 
         try {
-            var alert = new Alert(id, managerMessage, clientMessage, now);
+            var alert = new Alert(managerMessage, clientMessage, now);
             volume.addAlert(alert);
             entityManager.persist(alert);
             entityManager.flush();

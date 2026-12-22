@@ -17,13 +17,10 @@ public class ProductBean {
     @PersistenceContext
     private EntityManager entityManager;
 
-    public void create(int id, String name, int quantity) throws MyEntityExistsException, MyConstraintViolationException {
-        if(entityManager.find(Product.class, id) != null) {
-            throw new MyEntityExistsException("Product with id " + id + " already exists.");
-        }
+    public void create(String name, int quantity) throws MyEntityExistsException, MyConstraintViolationException {
 
         try {
-            var product = new Product(id, name, quantity);
+            var product = new Product(name, quantity);
             entityManager.persist(product);
             entityManager.flush();
         } catch (ConstraintViolationException e) {
