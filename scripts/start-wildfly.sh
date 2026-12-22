@@ -79,16 +79,24 @@ EOF
 
     printf "\n\n************************* >>> Setup Mail Session (fakeSMTP) <<< *************************\n\n"
 
+    local smtp_host="${SMTP_HOST:-mailserver}"
+    local smtp_port="${SMTP_PORT:-25}"
+    local smtp_server_cmd="/subsystem=mail/mail-session=fakeSMTP/server=smtp:add(outbound-socket-binding-ref=my-mail-smtp)"
+
+    if [[ -n "${SMTP_USER:-}" && -n "${SMTP_PASS:-}" ]]; then
+        smtp_server_cmd="/subsystem=mail/mail-session=fakeSMTP/server=smtp:add(outbound-socket-binding-ref=my-mail-smtp,tls=true,username=\"${SMTP_USER}\",password=\"${SMTP_PASS}\")"
+    fi
+
     "$WILDFLY_CLI" --connect <<EOF
 batch
 # Creates the custom fakeSMTP mail session
 /subsystem=mail/mail-session=fakeSMTP:add(jndi-name=java:/jboss/mail/fakeSMTP)
 
 # Configures the custom SMTP socket binding groups
-/socket-binding-group=standard-sockets/remote-destination-outbound-socket-binding=my-mail-smtp:add(host=host.docker.internal,port=2525)
+/socket-binding-group=standard-sockets/remote-destination-outbound-socket-binding=my-mail-smtp:add(host="$smtp_host",port=$smtp_port)
 
 # Adds the custom socket binding groups to the custom fakeSMTP mail session
-/subsystem=mail/mail-session=fakeSMTP/server=smtp:add(outbound-socket-binding-ref=my-mail-smtp)
+$smtp_server_cmd
 
 # Runs the batch commands
 run-batch

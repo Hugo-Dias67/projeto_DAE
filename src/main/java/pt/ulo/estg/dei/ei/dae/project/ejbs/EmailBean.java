@@ -14,23 +14,30 @@ import java.util.logging.Logger;
 
 @Stateless
 public class EmailBean {
-
-    @Resource(name = "java:/jboss/mail/fakeSMTP")
     private static final Logger logger = Logger.getLogger(EmailBean.class.getName());
 
+    @Resource(name = "java:/jboss/mail/fakeSMTP")
     private Session mailSession;
     public void send(String to, String subject, String text) {
         Thread emailJob = new Thread(() -> {
-            Message message = new MimeMessage(mailSession);
+            MimeMessage message = new MimeMessage(mailSession);
             Date timestamp = new Date();
             try {
+                String from = System.getenv("SMTP_USER");
+                if (from != null && !from.isBlank()) {
+                    message.setFrom(new InternetAddress(from.trim()));
+                } else {
+                    message.setFrom(new InternetAddress("noreply@ulo.pt"));
+                }
+
                 message.setRecipients(Message.RecipientType.TO, InternetAddress.parse(to, false));
-                message.setSubject(subject);
-                message.setText(text);
+                message.setSubject(subject, "UTF-8");
+                message.setText(text, "UTF-8");
                 message.setSentDate(timestamp);
                 Transport.send(message);
+                logger.info("E-mail enviado para " + to + " | Assunto: " + subject);
             } catch (MessagingException e) {
-                logger.severe(e.getMessage());
+                logger.severe("Erro ao enviar e-mail para " + to + ": " + e.getMessage());
             }
         });
         emailJob.start();

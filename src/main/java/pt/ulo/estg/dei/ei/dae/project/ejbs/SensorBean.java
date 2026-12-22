@@ -5,10 +5,8 @@ import jakarta.ejb.Stateless;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import jakarta.validation.ConstraintViolationException;
-import pt.ulo.estg.dei.ei.dae.project.entities.Alert;
-import pt.ulo.estg.dei.ei.dae.project.entities.Measurement;
-import pt.ulo.estg.dei.ei.dae.project.entities.Sensor;
-import pt.ulo.estg.dei.ei.dae.project.entities.Volume;
+import pt.ulo.estg.dei.ei.dae.project.entities.*;
+import pt.ulo.estg.dei.ei.dae.project.exceptions.MyBusinessRuleViolationException;
 import pt.ulo.estg.dei.ei.dae.project.exceptions.MyConstraintViolationException;
 import pt.ulo.estg.dei.ei.dae.project.exceptions.MyEntityExistsException;
 import pt.ulo.estg.dei.ei.dae.project.exceptions.MyEntityNotFoundException;
@@ -27,6 +25,15 @@ public class SensorBean {
     @EJB
     private VolumeBean volumeBean;
 
+    @EJB
+    private EmailBean emailBean;
+
+    @EJB
+    private AlertBean alertBean;
+
+    @EJB
+    private MeasurementBean measurementBean;
+
     public void create(String id, String type, boolean status) throws MyEntityExistsException, MyEntityNotFoundException, MyConstraintViolationException {
         if (entityManager.find(Sensor.class, id) != null) {
             throw new MyEntityExistsException("Sensor with id " + id + " already exists.");
@@ -41,8 +48,50 @@ public class SensorBean {
         }
     }
 
-    public void simulateEvent(String sensorId, int parcelId, int volumeId, String type, String value, String timeStamp) throws MyEntityExistsException, MyEntityNotFoundException, MyConstraintViolationException {
+    public String simulateEvent(String sensorId, int parcelId, int volumeId, String type, String value, String timeStamp) throws MyEntityExistsException, MyBusinessRuleViolationException, MyEntityNotFoundException, MyConstraintViolationException {
+        Sensor sensor = entityManager.find(Sensor.class, sensorId);
+        if (sensor == null) {
+            throw new MyEntityNotFoundException("Sensor with id " + sensorId + " not found.");
+        }
+        if (!sensor.getStatus()) {
+            throw new IllegalArgumentException("Sensor " + sensorId + " is not active.");
+        }
 
+        Volume volume = sensor.getVolume();
+        if (volume == null || volume.getId() != volumeId) {
+            throw new IllegalArgumentException("Sensor " + sensorId + " does not belong to volume " + volumeId + ".");
+        }
+        Parcel parcel = volume.getParcel();
+        if (parcel == null || parcel.getId() != parcelId) {
+            throw new IllegalArgumentException("Volume " + volumeId + " does not belong to parcel " + parcelId + ".");
+        }
+
+        String cleanValue = value.trim();
+        String cleanTimestamp = timeStamp.trim();
+        measurementBean.create(sensorId, cleanValue, cleanTimestamp);
+
+        String compactValue = cleanValue.replaceAll("\\s+", "");
+        String momento = formatMomento(cleanTimestamp);
+        String mensagem = String.format("o Volume #%d da encomenda %d sofreu um impacto de %s %s", volume.getId(), parcel.getId(), compactValue, momento);
+
+        if ("aceleracao".equalsIgnoreCase(type.trim())) {
+            alertBean.create(volume.getId(), sensorId, cleanValue);
+
+            Client client = parcel.getClient();
+            if (client == null || client.getEmail() == null || client.getEmail().isBlank()) {
+                throw new IllegalArgumentException("Client for parcel " + parcelId + " has no email.");
+            }
+        }
+        return mensagem;
+    }
+
+    private String formatMomento(String rawTimestamp) {
+
+            DateTimeFormatter fmt = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm:ss");
+            LocalDateTime dt = LocalDateTime.parse(rawTimestamp, fmt);
+            return dt.toLocalDate().equals(LocalDate.now())
+                    ? "hoje às " + dt.format(DateTimeFormatter.ofPattern("HH'h'mm"))
+                    : "em " + dt.format(DateTimeFormatter.ofPattern("dd-MM-yyyy 'às' HH'h'mm"));
 
     }
 

@@ -47,7 +47,7 @@ public class ConfigBean {
         try {
             // Utilizadores
             managerBean.create("admin", "password123", "Gestor Operacional", "admin@ulo.pt");
-            clientBean.create("maria", "teste123", "Maria Silva", "maria@mail.pt");
+            clientBean.create("maria", "teste123", "Maria Silva", "2242059@ulo.pt");
             clientBean.create("pedro", "teste123", "Pedro Dias", "pedro@mail.pt");
 
             // Produtos
@@ -93,7 +93,7 @@ public class ConfigBean {
                     )
             );
             measurementBean.create("sen_gps_001", "39.7344, -8.8210", LocalDateTime.now().minusMinutes(10).toString());
-            alertBean.create(1, 2, "sen_ace_001","20 g");
+            alertBean.create(2, "sen_ace_001","20 g");
 
             // Volume 3: Gelados em caixa isotérmica (reutiliza o produto 1)
             volumeBean.create(
