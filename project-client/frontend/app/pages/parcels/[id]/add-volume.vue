@@ -15,6 +15,9 @@ const { token } = storeToRefs(useAuthStore())
 
 const products = ref([])
 const selectedProducts = ref([])
+const sensors = ref([])
+const selectedSensors = ref([])
+
 const form = reactive({
   number: null,
   packagingType: 'BOX',
@@ -34,15 +37,25 @@ const numberError = computed(() => {
 
 onMounted(async () => {
   try {
-    const data = await $fetch(`${api}/products`, {
-      headers: {
-        Accept: 'application/json',
-        Authorization: `Bearer ${token.value}`,
-      },
-    })
-    products.value = data.sort((a, b) => a.id - b.id)
+    const [productsData, sensorsData] = await Promise.all([
+      $fetch(`${api}/products`, {
+        headers: {
+          Accept: 'application/json',
+          Authorization: `Bearer ${token.value}`,
+        },
+      }),
+      $fetch(`${api}/sensors`, {
+        headers: {
+          Accept: 'application/json',
+          Authorization: `Bearer ${token.value}`,
+        },
+      }),
+    ])
+    products.value = productsData.sort((a, b) => a.id - b.id)
+    // Mostra apenas sensores que ainda não têm volume associado
+    sensors.value = sensorsData.filter((s) => !s.volumeId)
   } catch (e) {
-    errorMessage.value = e?.data || 'Erro ao carregar produtos.'
+    errorMessage.value = e?.data || 'Erro ao carregar produtos ou sensores.'
   }
 })
 
@@ -62,7 +75,7 @@ async function createVolume() {
         packagingType: form.packagingType,
         status: form.status,
         products: selectedProducts.value,
-        sensors: [],
+        sensors: selectedSensors.value,
       },
     })
     await router.push(`/parcels/${route.params.id}`)
@@ -83,13 +96,15 @@ async function createVolume() {
     <h1 class="text-2xl font-bold tracking-tight text-slate-900">
       Novo Volume — Encomenda #{{ route.params.id }}
     </h1>
-    <p class="mt-1 text-sm text-slate-500">Define o número, a embalagem e os produtos deste volume.</p>
+    <p class="mt-1 text-sm text-slate-500">
+      Define o número, a embalagem e associa os produtos e sensores a este volume.
+    </p>
 
     <div v-if="errorMessage" class="mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
       {{ errorMessage }}
     </div>
 
-    <form @submit.prevent="createVolume" class="mt-6 space-y-4">
+    <form @submit.prevent="createVolume" class="mt-6 space-y-5">
       <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <div>
           <label class="mb-1.5 block text-sm font-semibold text-slate-700">Nº do Volume</label>
@@ -137,10 +152,42 @@ async function createVolume() {
             :key="p.id"
             class="flex cursor-pointer items-center gap-3 rounded-lg border border-slate-200 p-3 text-sm hover:bg-slate-50"
           >
-            <input type="checkbox" :value="p" v-model="selectedProducts" class="h-4 w-4 rounded border-slate-300 text-blue-600" />
+            <input
+              type="checkbox"
+              :value="p"
+              v-model="selectedProducts"
+              class="h-4 w-4 rounded border-slate-300 text-blue-600"
+            />
             <div>
               <div class="font-medium text-slate-900">{{ p.name || `Produto #${p.id}` }}</div>
               <div class="text-xs text-slate-500">ID: {{ p.id }}</div>
+            </div>
+          </label>
+        </div>
+      </div>
+
+      <div>
+        <label class="mb-2 block text-sm font-semibold text-slate-700">Sensores a associar</label>
+        <div v-if="sensors.length === 0" class="rounded-lg border border-dashed border-slate-300 p-4 text-sm text-slate-400">
+          Nenhum sensor disponível.
+        </div>
+        <div v-else class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          <label
+            v-for="s in sensors"
+            :key="s.id"
+            class="flex cursor-pointer items-center gap-3 rounded-lg border border-slate-200 p-3 text-sm hover:bg-slate-50"
+          >
+            <input
+              type="checkbox"
+              :value="s"
+              v-model="selectedSensors"
+              class="h-4 w-4 rounded border-slate-300 text-blue-600"
+            />
+            <div>
+              <div class="font-medium text-slate-900">{{ s.id }}</div>
+              <div class="text-xs text-slate-500">
+                {{ s.type || 'Sensor' }} · {{ s.status ? 'Ativo' : 'Inativo' }}
+              </div>
             </div>
           </label>
         </div>
@@ -154,7 +201,10 @@ async function createVolume() {
         >
           {{ loading ? 'A criar...' : 'Criar Volume' }}
         </button>
-        <nuxt-link :to="`/parcels/${route.params.id}`" class="rounded-lg border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">
+        <nuxt-link
+          :to="`/parcels/${route.params.id}`"
+          class="rounded-lg border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+        >
           Cancelar
         </nuxt-link>
       </div>
