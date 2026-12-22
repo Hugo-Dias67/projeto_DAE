@@ -29,11 +29,7 @@ public class VolumeBean {
     @EJB
     private ParcelBean parcelBean;
 
-    public void create(int id, int parcel_id, String packaging_type, String status, List<ProductDTO> products, List<SensorDTO> sensors) throws MyEntityNotFoundException, MyEntityExistsException, MyConstraintViolationException {
-        if (entityManager.find(Volume.class, id) != null) {
-            throw new MyEntityExistsException("Volume with id " + id + " already exists.");
-        }
-
+    public void create(int parcel_id, String packaging_type, int number, String status, List<ProductDTO> products, List<SensorDTO> sensors) throws MyEntityNotFoundException, MyEntityExistsException, MyConstraintViolationException {
         Parcel parcel = parcelBean.find(parcel_id);
         if(parcel == null){
             throw new MyEntityNotFoundException("Parcel with id " + parcel_id + " not found.");
@@ -62,7 +58,7 @@ public class VolumeBean {
         }
 
         try {
-            var volume = new Volume(id, packaging_type, status);
+            var volume = new Volume(packaging_type, number, status);
             parcel.addVolume(volume);
             entityManager.persist(volume);
 

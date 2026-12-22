@@ -5,12 +5,17 @@ import jakarta.ejb.Stateless;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import jakarta.validation.ConstraintViolationException;
+import pt.ulo.estg.dei.ei.dae.project.entities.Alert;
+import pt.ulo.estg.dei.ei.dae.project.entities.Measurement;
 import pt.ulo.estg.dei.ei.dae.project.entities.Sensor;
 import pt.ulo.estg.dei.ei.dae.project.entities.Volume;
 import pt.ulo.estg.dei.ei.dae.project.exceptions.MyConstraintViolationException;
 import pt.ulo.estg.dei.ei.dae.project.exceptions.MyEntityExistsException;
 import pt.ulo.estg.dei.ei.dae.project.exceptions.MyEntityNotFoundException;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 @Stateless
@@ -34,6 +39,11 @@ public class SensorBean {
         } catch (ConstraintViolationException e) {
             throw new MyConstraintViolationException(e);
         }
+    }
+
+    public void simulateEvent(String sensorId, int parcelId, int volumeId, String type, String value, String timeStamp) throws MyEntityExistsException, MyEntityNotFoundException, MyConstraintViolationException {
+
+
     }
 
     public void updateStatus(String id, boolean status) throws MyEntityNotFoundException {

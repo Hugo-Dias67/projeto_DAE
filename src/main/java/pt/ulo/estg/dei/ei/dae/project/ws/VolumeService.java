@@ -67,9 +67,9 @@ public class VolumeService {
             return Response.status(Response.Status.BAD_REQUEST).entity("Volume data is required.").build();
         }
         volumeBean.create(
-                volumeDTO.getId(),
                 volumeDTO.getParcelId(),
                 volumeDTO.getPackagingType(),
+                volumeDTO.getNumber(),
                 volumeDTO.getStatus(),
                 volumeDTO.getProducts(),
                 volumeDTO.getSensors()

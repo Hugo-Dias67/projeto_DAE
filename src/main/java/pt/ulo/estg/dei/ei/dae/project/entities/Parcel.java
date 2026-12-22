@@ -21,6 +21,7 @@ import java.util.List;
 public class Parcel {
 
     @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int id;
 
     @NotNull
@@ -38,8 +39,7 @@ public class Parcel {
     public Parcel() {
     }
 
-    public Parcel(int id, String status, String expeditionDate, Client client) {
-        this.id = id;
+    public Parcel(String status, String expeditionDate, Client client) {
         this.status = status;
         this.expeditionDate = expeditionDate;
         this.client = client;

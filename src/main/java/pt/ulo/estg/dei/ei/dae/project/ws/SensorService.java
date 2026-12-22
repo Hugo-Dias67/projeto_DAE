@@ -7,12 +7,12 @@ import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.SecurityContext;
-import pt.ulo.estg.dei.ei.dae.project.dtos.MeasurementDTO;
-import pt.ulo.estg.dei.ei.dae.project.dtos.ParcelDTO;
-import pt.ulo.estg.dei.ei.dae.project.dtos.SensorDTO;
+import pt.ulo.estg.dei.ei.dae.project.dtos.*;
 import pt.ulo.estg.dei.ei.dae.project.ejbs.SensorBean;
 import pt.ulo.estg.dei.ei.dae.project.entities.Parcel;
 import pt.ulo.estg.dei.ei.dae.project.entities.Sensor;
+import pt.ulo.estg.dei.ei.dae.project.exceptions.MyConstraintViolationException;
+import pt.ulo.estg.dei.ei.dae.project.exceptions.MyEntityExistsException;
 import pt.ulo.estg.dei.ei.dae.project.exceptions.MyEntityNotFoundException;
 import pt.ulo.estg.dei.ei.dae.project.security.Authenticated;
 
@@ -70,6 +70,22 @@ public class SensorService {
 
         var sensorDTO = SensorDTO.from(sensor);
         return Response.ok(sensorDTO).build();
+    }
+
+    @POST
+    @Path("/")
+    public Response simulateEvent(SensorImpactRequestDTO sensorImpactRequestDTO) throws MyEntityExistsException, MyConstraintViolationException, MyEntityNotFoundException {
+        sensorBean.simulateEvent(
+                sensorImpactRequestDTO.getSensorId(),
+                sensorImpactRequestDTO.getParcelId(),
+                sensorImpactRequestDTO.getVolumeId(),
+                sensorImpactRequestDTO.getSensorType(),
+                sensorImpactRequestDTO.getValue(),
+                sensorImpactRequestDTO.getTimestamp()
+        );
+        return Response.status(Response.Status.CREATED)
+                .entity(sensorImpactRequestDTO)
+                .build();
     }
 
     @PUT

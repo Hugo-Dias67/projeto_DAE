@@ -16,10 +16,13 @@ import java.util.List;
 public class Volume {
 
     @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int id;
 
     @NotNull
     private String packageType;
+
+    private int number;
 
     private String status;
 
@@ -51,9 +54,9 @@ public class Volume {
     public Volume() {
     }
 
-    public Volume(int id, String packageType, String status) {
-        this.id = id;
+    public Volume(String packageType, int number, String status) {
         this.packageType = packageType;
+        this.number = number;
         this.status = status;
     }
 
@@ -71,6 +74,14 @@ public class Volume {
 
     public void setPackageType(String packageType) {
         this.packageType = packageType;
+    }
+
+    public int getNumber() {
+        return number;
+    }
+
+    public void setNumber(int number) {
+        this.number = number;
     }
 
     public String getStatus() {

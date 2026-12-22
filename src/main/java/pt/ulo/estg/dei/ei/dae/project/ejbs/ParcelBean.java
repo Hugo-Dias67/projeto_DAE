@@ -24,14 +24,14 @@ public class ParcelBean {
     @EJB
     private ClientBean clientBean;
 
-    public void create(int id,String status, String expeditionDate, String client_username) throws MyEntityNotFoundException, MyConstraintViolationException {
+    public void create(String status, String expeditionDate, String client_username) throws MyEntityNotFoundException, MyConstraintViolationException {
         Client client = clientBean.find(client_username);
         if(client == null){
             throw new MyEntityNotFoundException("Client with username " + client_username + " not found.");
         }
 
         try {
-            var parcel = new Parcel(id,status, expeditionDate, client);
+            var parcel = new Parcel(status, expeditionDate, client);
             client.addParcel(parcel);
             entityManager.persist(parcel);
             entityManager.flush();
