@@ -41,8 +41,11 @@ public class ParcelService {
     @GET
     @Path("{id}")
     @RolesAllowed({"Manager","Client"})
-    public Response getParcel(@PathParam("id") int id){
+    public Response getParcel(@PathParam("id") int id) throws MyEntityNotFoundException {
         var parcel = parcelBean.find(id);
+        if (parcel == null) {
+            throw new MyEntityNotFoundException("Sensor " + id + " not found.");
+        }
         var principal = securityContext.getUserPrincipal();
         var isManager = securityContext.isUserInRole("Manager");
         String username = parcel.getClient().getUsername();

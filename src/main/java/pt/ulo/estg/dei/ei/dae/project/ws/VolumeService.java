@@ -32,6 +32,9 @@ public class VolumeService {
     @RolesAllowed({"Manager", "Client"})
     public Response getVolume(@PathParam("id") int id) throws MyEntityNotFoundException {
         var volume = volumeBean.find(id);
+        if(volume == null) {
+            throw new MyEntityNotFoundException("Volume " + id + " not found.");
+        }
         var principal = securityContext.getUserPrincipal();
         var isManager = securityContext.isUserInRole("Manager");
         String username = volume.getParcel().getClient().getUsername();
