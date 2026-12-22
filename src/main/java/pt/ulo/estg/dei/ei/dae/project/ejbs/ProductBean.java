@@ -1,6 +1,5 @@
 package pt.ulo.estg.dei.ei.dae.project.ejbs;
 
-import jakarta.ejb.EJB;
 import jakarta.ejb.Stateless;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
@@ -8,6 +7,7 @@ import jakarta.validation.ConstraintViolationException;
 import pt.ulo.estg.dei.ei.dae.project.entities.*;
 import pt.ulo.estg.dei.ei.dae.project.exceptions.MyConstraintViolationException;
 import pt.ulo.estg.dei.ei.dae.project.exceptions.MyEntityExistsException;
+import pt.ulo.estg.dei.ei.dae.project.exceptions.MyEntityNotFoundException;
 
 import java.util.List;
 
@@ -37,5 +37,13 @@ public class ProductBean {
                 "getAllProducts",
                 Product.class
         ).getResultList();
+    }
+
+    public Product find(int id) throws MyEntityNotFoundException {
+        var product = entityManager.find(Product.class, id);
+        if (product == null) {
+            throw new MyEntityNotFoundException("Product with id " + id + " not found");
+        }
+        return product;
     }
 }
