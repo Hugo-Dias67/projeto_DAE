@@ -7,7 +7,6 @@ import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.SecurityContext;
-import pt.ulo.estg.dei.ei.dae.project.dtos.ParcelDTO;
 import pt.ulo.estg.dei.ei.dae.project.dtos.SensorDTO;
 import pt.ulo.estg.dei.ei.dae.project.ejbs.SensorBean;
 import pt.ulo.estg.dei.ei.dae.project.entities.Sensor;

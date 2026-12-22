@@ -24,7 +24,7 @@ public class Alert {
     private String clientMessage;
 
     @NotNull
-    private LocalDateTime timestamp;
+    private String timestamp;
 
     @ManyToOne
     private Volume volume;
@@ -32,7 +32,7 @@ public class Alert {
     public Alert() {
     }
 
-    public Alert(int id, String managerMessage, String clientMessage, LocalDateTime timestamp) {
+    public Alert(int id, String managerMessage, String clientMessage, String timestamp) {
         this.id = id;
         this.managerMessage = managerMessage;
         this.clientMessage = clientMessage;
@@ -63,11 +63,11 @@ public class Alert {
         this.clientMessage = clientMessage;
     }
 
-    public LocalDateTime getTimestamp() {
+    public String getTimestamp() {
         return timestamp;
     }
 
-    public void setTimestamp(LocalDateTime timestamp) {
+    public void setTimestamp(String timestamp) {
         this.timestamp = timestamp;
     }
 

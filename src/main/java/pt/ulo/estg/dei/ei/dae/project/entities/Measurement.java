@@ -21,7 +21,7 @@ public class Measurement {
     private String value;
 
     @NotNull
-    private LocalDateTime timestamp;
+    private String timestamp;
 
     @ManyToOne
     @NotNull
@@ -30,7 +30,7 @@ public class Measurement {
     public Measurement() {
     }
 
-    public Measurement(int id, String value, LocalDateTime timestamp) {
+    public Measurement(int id, String value, String timestamp) {
         this.id = id;
         this.value = value;
         this.timestamp = timestamp;
@@ -60,11 +60,11 @@ public class Measurement {
         this.sensor = sensor;
     }
 
-    public LocalDateTime getTimestamp() {
+    public String getTimestamp() {
         return timestamp;
     }
 
-    public void setTimestamp(LocalDateTime timestamp) {
+    public void setTimestamp(String timestamp) {
         this.timestamp = timestamp;
     }
 }

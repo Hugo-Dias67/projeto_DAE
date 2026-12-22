@@ -55,7 +55,7 @@ public class AlertBean {
             throw new MyBusinessRuleViolationException("Volume " + volume_id + " has already been delivered; alert ignored.");
         }
 
-        LocalDateTime now = LocalDateTime.now();
+        String now = LocalDateTime.now().toString();
         measurementBean.create(measurement_id, sensor_id, value, now);
 
         Parcel parcel = volume.getParcel();
@@ -64,7 +64,7 @@ public class AlertBean {
             throw new MyEntityNotFoundException("The parcel " + parcel.getId() + " doesn't have products.");
         }
 
-        String managerMessage = "O Volume #" + volume.getId() + " da encomenda " + parcel.getId() + " sofreu um impacto de " + value + " às " + now.format(TIME_FMT);
+        String managerMessage = "O Volume #" + volume.getId() + " da encomenda " + parcel.getId() + " sofreu um impacto de " + value + " às " + now;
 
         String clientMessage = "O produto " + productNames + " que tinha encomendado sofreu um forte impacto.";
 

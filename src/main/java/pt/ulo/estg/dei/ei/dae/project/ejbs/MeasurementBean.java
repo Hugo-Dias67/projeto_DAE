@@ -23,7 +23,7 @@ public class MeasurementBean {
     @EJB
     private SensorBean sensorBean;
 
-    public void create(int id, String sensor_id, String value, LocalDateTime timestamp) throws MyEntityNotFoundException, MyBusinessRuleViolationException, MyConstraintViolationException {
+    public void create(int id, String sensor_id, String value, String timestamp) throws MyEntityNotFoundException, MyBusinessRuleViolationException, MyConstraintViolationException {
         Sensor sensor = sensorBean.find(sensor_id);
         if (sensor == null) {
             throw new MyEntityNotFoundException("Sensor with id " + sensor_id + " not found.");

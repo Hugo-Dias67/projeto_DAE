@@ -13,14 +13,14 @@ public class AlertDTO implements Serializable {
 
     private String managerMessage, clientMessage, clientName;
 
-    private LocalDateTime timestamp;
+    private String timestamp;
 
     private int volumeId, parcelId;
 
     public AlertDTO() {
     }
 
-    public AlertDTO(int id, String managerMessage, String clientMessage, LocalDateTime timestamp, int volumeId, int parcelId, String clientName) {
+    public AlertDTO(int id, String managerMessage, String clientMessage, String timestamp, int volumeId, int parcelId, String clientName) {
         this.id = id;
         this.managerMessage = managerMessage;
         this.clientMessage = clientMessage;
@@ -62,11 +62,11 @@ public class AlertDTO implements Serializable {
         this.clientName = clientName;
     }
 
-    public LocalDateTime getTimestamp() {
+    public String getTimestamp() {
         return timestamp;
     }
 
-    public void setTimestamp(LocalDateTime timestamp) {
+    public void setTimestamp(String timestamp) {
         this.timestamp = timestamp;
     }
 
