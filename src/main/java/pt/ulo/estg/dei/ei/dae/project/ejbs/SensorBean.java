@@ -75,7 +75,7 @@ public class SensorBean {
         String mensagem = String.format("o Volume #%d da encomenda %d sofreu um impacto de %s %s", volume.getId(), parcel.getId(), compactValue, momento);
 
         if ("aceleracao".equalsIgnoreCase(type.trim())) {
-            alertBean.create(volume.getId(), sensorId, cleanValue);
+            alertBean.create(volume.getId(), sensorId, cleanValue, cleanTimestamp);
 
             Client client = parcel.getClient();
             if (client == null || client.getEmail() == null || client.getEmail().isBlank()) {
