@@ -12,6 +12,10 @@ import java.util.List;
         @NamedQuery(
                 name = "getAllParcels",
                 query = "SELECT p FROM Parcel p ORDER BY p.id" // JPQL
+        ),
+        @NamedQuery(
+                name = "findByClient",
+                query = "SELECT p FROM Parcel p WHERE p.client.username = :username ORDER BY p.id" // JPQL
         )
 })
 public class Parcel {

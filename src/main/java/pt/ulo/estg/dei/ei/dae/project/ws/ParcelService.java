@@ -19,7 +19,6 @@ import pt.ulo.estg.dei.ei.dae.project.security.Authenticated;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.stream.Collectors;
 
 @Path("parcels") // This service lives at: /api/parcels/...
 @Produces({MediaType.APPLICATION_JSON})
@@ -39,8 +38,13 @@ public class ParcelService {
 
     @GET
     @Path("/")
+    @RolesAllowed({"Client"})
     public List<ParcelDTO> getAll() {
-        List<Parcel> parcels = parcelBean.findAll();
+        var principal = securityContext.getUserPrincipal();
+        var isManager = securityContext.isUserInRole("Manager");
+
+        List<Parcel> parcels = isManager ? parcelBean.findAll() : parcelBean.findByClient(principal.getName());
+
         return ParcelDTO.from(parcels);
     }
 
