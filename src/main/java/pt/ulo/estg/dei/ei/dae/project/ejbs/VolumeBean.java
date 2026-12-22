@@ -110,14 +110,6 @@ public class VolumeBean {
         return volume;
     }
 
-    public List<Volume> findAll() {
-        // "getAllVolumes" is resolved into the correct JPQL statement.
-        return entityManager.createNamedQuery(
-                "getAllVolumes",
-                Volume.class
-        ).getResultList();
-    }
-
     public Volume find(int id) throws MyEntityNotFoundException {
         var volume = entityManager.find(Volume.class, id);
         if (volume == null) {
