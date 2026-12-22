@@ -52,6 +52,47 @@ async function updateStatus() {
   }
 }
 
+function getLastMeasurement(sensor) {
+  const list = sensor.measurements
+  if (!Array.isArray(list) || list.length === 0) return null
+  return list[list.length - 1]
+}
+
+function formatMeasurementValue(m) {
+  if (!m) return '—'
+  const val = m.value ?? m.reading ?? m.measurement
+  if (val === undefined || val === null) return JSON.stringify(m)
+  return m.unit ? `${val} ${m.unit}` : `${val}`
+}
+
+function formatMeasurementTime(m) {
+  if (!m) return '—'
+  const raw = m.timestamp ?? m.date ?? m.createdAt
+  if (!raw) return '—'
+  const d = new Date(raw)
+  return isNaN(d.getTime()) ? raw : d.toLocaleString('pt-PT')
+}
+
+async function toggleSensorStatus(sensor) {
+  errorMessage.value = ''
+  statusSuccess.value = ''
+  const nextStatus = !sensor.status
+  try {
+    await $fetch(`${api}/sensors/${sensor.id}/status`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.value}`,
+      },
+      body: { status: nextStatus },
+    })
+    sensor.status = nextStatus
+    statusSuccess.value = `Sensor #${sensor.id} ${nextStatus ? 'ativado' : 'desativado'}.`
+  } catch (e) {
+    errorMessage.value = e?.data || `Erro ao atualizar estado do sensor #${sensor.id}.`
+  }
+}
+
 onMounted(fetchVolume)
 </script>
 
@@ -105,8 +146,54 @@ onMounted(fetchVolume)
       <p v-if="!volume.sensors || volume.sensors.length === 0" class="mt-2 text-sm text-slate-400">
         Nenhum sensor associado a este volume ainda.
       </p>
-      <div v-else class="mt-3 space-y-2">
-        <pre class="overflow-x-auto rounded-xl bg-slate-900 p-4 font-mono text-xs text-slate-100">{{ JSON.stringify(volume.sensors, null, 2) }}</pre>
+
+      <div v-else class="mt-4 overflow-x-auto rounded-xl border border-slate-200">
+        <table class="w-full text-left text-sm">
+          <thead class="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-500">
+            <tr>
+              <th class="px-4 py-3">Sensor ID</th>
+              <th class="px-4 py-3">Tipo</th>
+              <th class="px-4 py-3">Última Leitura</th>
+              <th class="px-4 py-3">Data / Hora</th>
+              <th class="px-4 py-3">Estado</th>
+              <th v-if="isManager" class="px-4 py-3 text-right">Ações</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200 bg-white">
+            <tr v-for="sensor in volume.sensors" :key="sensor.id" class="hover:bg-slate-50">
+              <td class="px-4 py-3 font-semibold text-slate-900">{{ sensor.id }}</td>
+              <td class="px-4 py-3 text-slate-700">{{ sensor.type || '—' }}</td>
+              <td class="px-4 py-3">
+                <span class="rounded-lg bg-slate-100 px-2.5 py-1 font-mono text-xs font-semibold text-slate-900">
+                  {{ formatMeasurementValue(getLastMeasurement(sensor)) }}
+                </span>
+              </td>
+              <td class="px-4 py-3 text-slate-600">
+                {{ formatMeasurementTime(getLastMeasurement(sensor)) }}
+              </td>
+              <td class="px-4 py-3">
+                <span
+                  :class="[
+                    'rounded-full px-2.5 py-0.5 text-xs font-semibold',
+                    sensor.status
+                      ? 'bg-emerald-50 text-emerald-700'
+                      : 'bg-slate-100 text-slate-600',
+                  ]"
+                >
+                  {{ sensor.status ? 'Ativo' : 'Inativo' }}
+                </span>
+              </td>
+              <td v-if="isManager" class="px-4 py-3 text-right">
+                <button
+                  @click="toggleSensorStatus(sensor)"
+                  class="rounded-lg border border-slate-200 bg-white px-3 py-1 text-xs font-semibold text-slate-700 transition hover:bg-slate-100"
+                >
+                  {{ sensor.status ? 'Desativar' : 'Ativar' }}
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
       </div>
     </div>
   </div>
