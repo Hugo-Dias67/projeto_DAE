@@ -71,12 +71,27 @@ function formatMeasurementValue(m) {
   return m.unit ? `${val} ${m.unit}` : `${val}`;
 }
 
-function formatMeasurementTime(m) {
-  if (!m) return "—";
-  const raw = m.timestamp ?? m.date ?? m.createdAt;
+function formatAlertMessage(message) {
+  if (!message) return "";
+  return message
+    .replace(/\s*(?:às|as|em)?\s*\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?/gi, "")
+    .trim();
+}
+
+function formatTimestamp(raw) {
   if (!raw) return "—";
-  const d = new Date(raw);
-  return isNaN(d.getTime()) ? raw : d.toLocaleString("pt-PT");
+  // Trim nanoseconds to milliseconds for maximum browser compatibility
+  const normalized = String(raw).replace(/(\.\d{3})\d+/, "$1");
+  const d = new Date(normalized);
+  if (isNaN(d.getTime())) return raw;
+
+  return d.toLocaleString("pt-PT", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
 }
 
 async function toggleSensorStatus(sensor) {
@@ -131,14 +146,20 @@ onMounted(fetchVolume);
             ← Voltar à Encomenda #{{ volume.parcelId }}
           </nuxt-link>
           <h1 class="mt-1 text-2xl font-bold tracking-tight text-slate-900">
-            Volume #{{ volume.id }}
+            Volume #{{ volume.number }}
           </h1>
           <p class="mt-1 text-sm text-slate-500">
             Embalagem: {{ volume.packagingType || "—" }}
+            <span v-if="isManager" class="ml-2 text-xs text-slate-400"
+              >(ID interno: #{{ volume.id }})</span
+            >
           </p>
         </div>
         <span
-          class="rounded-full bg-blue-50 px-3 py-1 text-xs font-bold uppercase text-blue-700"
+          :class="[
+            'rounded-full px-3 py-1 text-xs font-bold uppercase',
+            getStatusBadgeClass(volume.status),
+          ]"
         >
           {{ volume.status }}
         </span>
@@ -158,6 +179,13 @@ onMounted(fetchVolume);
           required
           class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm outline-none focus:border-blue-500"
         >
+          <option
+            v-if="newStatus && !ORDER_STATUSES.includes(newStatus)"
+            :value="newStatus"
+            disabled
+          >
+            {{ newStatus }} (atual)
+          </option>
           <option v-for="s in ORDER_STATUSES" :key="s" :value="s">
             {{ s }}
           </option>
@@ -195,6 +223,52 @@ onMounted(fetchVolume);
             p.name || `Produto #${p.id}`
           }}</span>
           <span class="text-xs text-slate-500">ID #{{ p.id }}</span>
+        </li>
+      </ul>
+    </div>
+
+    <div
+      v-if="volume"
+      class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
+    >
+      <h2 class="text-lg font-bold text-slate-900">
+        Alertas ({{ volume.alerts?.length || 0 }})
+      </h2>
+      <p
+        v-if="!volume.alerts || volume.alerts.length === 0"
+        class="mt-2 text-sm text-slate-400"
+      >
+        Sem alertas registados para este volume.
+      </p>
+
+      <ul v-else class="mt-4 space-y-2">
+        <li
+          v-for="(alert, index) in volume.alerts"
+          :key="index"
+          class="flex flex-wrap items-start justify-between gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800"
+        >
+          <div>
+            <div class="font-semibold">
+              {{
+                formatAlertMessage(
+                  isManager ? alert.managerMessage : alert.clientMessage,
+                )
+              }}
+            </div>
+            <div
+              v-if="isManager && alert.clientName"
+              class="mt-0.5 text-xs text-red-600"
+            >
+              Cliente: {{ alert.clientName }}
+            </div>
+          </div>
+
+          <span
+            v-if="alert.timestamp"
+            class="shrink-0 rounded-lg bg-red-100 px-2.5 py-1 font-mono text-xs font-semibold text-red-900"
+          >
+            {{ formatTimestamp(alert.timestamp) }}
+          </span>
         </li>
       </ul>
     </div>
@@ -246,7 +320,7 @@ onMounted(fetchVolume);
                 </span>
               </td>
               <td class="px-4 py-3 text-slate-600">
-                {{ formatMeasurementTime(getLastMeasurement(sensor)) }}
+                {{ formatTimestamp(getLastMeasurement(sensor)?.timestamp) }}
               </td>
               <td class="px-4 py-3">
                 <span
