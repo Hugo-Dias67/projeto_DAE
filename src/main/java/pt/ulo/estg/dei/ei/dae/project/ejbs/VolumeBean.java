@@ -117,4 +117,14 @@ public class VolumeBean {
         }
         return volume;
     }
+
+    public Volume findWithProducts(int id) throws MyEntityNotFoundException {
+        Volume volume = find(id);
+        volume.getProducts().size();
+        volume.getAlerts().size();
+        for (Sensor sensor : volume.getSensors()) {
+            sensor.getMeasurements().size();
+        }
+        return volume;
+    }
 }

@@ -7,12 +7,16 @@ import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.SecurityContext;
-import pt.ulo.estg.dei.ei.dae.project.dtos.VolumeDTO;
+import pt.ulo.estg.dei.ei.dae.project.dtos.*;
 import pt.ulo.estg.dei.ei.dae.project.ejbs.VolumeBean;
+import pt.ulo.estg.dei.ei.dae.project.entities.Sensor;
 import pt.ulo.estg.dei.ei.dae.project.exceptions.MyConstraintViolationException;
 import pt.ulo.estg.dei.ei.dae.project.exceptions.MyEntityExistsException;
 import pt.ulo.estg.dei.ei.dae.project.exceptions.MyEntityNotFoundException;
 import pt.ulo.estg.dei.ei.dae.project.security.Authenticated;
+
+import java.util.ArrayList;
+import java.util.List;
 
 @Path("volumes") // This service lives at: /api/volumes/...
 @Produces({MediaType.APPLICATION_JSON})
@@ -31,7 +35,7 @@ public class VolumeService {
     @Path("{id}")
     @RolesAllowed({"Manager", "Client"})
     public Response getVolume(@PathParam("id") int id) throws MyEntityNotFoundException {
-        var volume = volumeBean.find(id);
+        var volume = volumeBean.findWithProducts(id);
         if(volume == null) {
             throw new MyEntityNotFoundException("Volume " + id + " not found.");
         }
@@ -43,9 +47,17 @@ public class VolumeService {
         }
 
         var volumeDTO = VolumeDTO.from(volume);
-        return Response.status(Response.Status.OK)
-                .entity(volumeDTO)
-                .build();
+        volumeDTO.setProducts(ProductDTO.from(volume.getProducts()));
+        volumeDTO.setAlerts(AlertDTO.from(volume.getAlerts()));
+        List<SensorDTO> sensorDTOs = new ArrayList<>();
+        for (Sensor sensor : volume.getSensors()) {
+            var sensorDTO = SensorDTO.from(sensor);
+            sensorDTO.setMeasurements(MeasurementDTO.from(sensor.getMeasurements()));
+            sensorDTOs.add(sensorDTO);
+        }
+        volumeDTO.setSensors(sensorDTOs);
+
+        return Response.ok(volumeDTO).build();
     }
 
     @POST

@@ -9,14 +9,16 @@ import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.SecurityContext;
 import pt.ulo.estg.dei.ei.dae.project.dtos.*;
 import pt.ulo.estg.dei.ei.dae.project.ejbs.ParcelBean;
+import pt.ulo.estg.dei.ei.dae.project.ejbs.VolumeBean;
 import pt.ulo.estg.dei.ei.dae.project.entities.Parcel;
+import pt.ulo.estg.dei.ei.dae.project.entities.Volume;
 import pt.ulo.estg.dei.ei.dae.project.exceptions.MyConstraintViolationException;
 import pt.ulo.estg.dei.ei.dae.project.exceptions.MyEntityExistsException;
 import pt.ulo.estg.dei.ei.dae.project.exceptions.MyEntityNotFoundException;
 import pt.ulo.estg.dei.ei.dae.project.security.Authenticated;
 
+import java.util.ArrayList;
 import java.util.List;
-import java.util.stream.Collectors;
 
 @Path("parcels") // This service lives at: /api/parcels/...
 @Produces({MediaType.APPLICATION_JSON})
@@ -28,13 +30,21 @@ public class ParcelService {
     @EJB
     private ParcelBean parcelBean;
 
+    @EJB
+    private VolumeBean volumeBean;
+
     @Context
     private SecurityContext securityContext;
 
     @GET
     @Path("/")
+    @RolesAllowed({"Client"})
     public List<ParcelDTO> getAll() {
-        List<Parcel> parcels = parcelBean.findAll();
+        var principal = securityContext.getUserPrincipal();
+        var isManager = securityContext.isUserInRole("Manager");
+
+        List<Parcel> parcels = isManager ? parcelBean.findAll() : parcelBean.findByClient(principal.getName());
+
         return ParcelDTO.from(parcels);
     }
 
@@ -52,16 +62,16 @@ public class ParcelService {
         }
 
         var parcelDTO = ParcelDTO.from(parcel);
-        var volumeDTOs = parcel.getVolumes().stream()
-                .map(volume -> {
-                    var dto = VolumeDTO.from(volume);
-                    dto.setAlerts(AlertDTO.from(volume.getAlerts()));
-                    dto.setProducts(ProductDTO.from(volume.getProducts()));
-                    return dto;
-                })
-                .collect(Collectors.toList());
-        parcelDTO.setVolumes(volumeDTOs);
+        List<VolumeDTO> volumeDTOs = new ArrayList<>();
 
+        for (Volume volume : parcel.getVolumes()) {
+            var volumeDTO = VolumeDTO.from(volume);
+            volumeDTO.setAlerts(AlertDTO.from(volume.getAlerts()));
+            volumeDTO.setProducts(ProductDTO.from(volume.getProducts()));
+            volumeDTOs.add(volumeDTO);
+        }
+
+        parcelDTO.setVolumes(volumeDTOs);
         return Response.ok(parcelDTO).build();
     }
 

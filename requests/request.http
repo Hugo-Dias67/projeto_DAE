@@ -35,7 +35,7 @@ Accept: text/plain
 ### =========================================================
 
 ### 1.1 [200 OK] Manager vê volume 1 (maria)
-GET http://localhost:8080/project/api/volumes/1
-Authorization: Bearer {{auth_token_manager}}
+GET http://localhost:8080/project/api/parcels/1
+Authorization: Bearer {{auth_token_maria}}
 Accept: application/json
 

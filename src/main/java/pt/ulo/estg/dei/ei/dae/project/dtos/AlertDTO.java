@@ -3,13 +3,10 @@ package pt.ulo.estg.dei.ei.dae.project.dtos;
 import pt.ulo.estg.dei.ei.dae.project.entities.Alert;
 
 import java.io.Serializable;
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
 
 public class AlertDTO implements Serializable {
-
-    private int id;
 
     private String managerMessage, clientMessage, clientName;
 
@@ -20,22 +17,13 @@ public class AlertDTO implements Serializable {
     public AlertDTO() {
     }
 
-    public AlertDTO(int id, String managerMessage, String clientMessage, String timestamp, int volumeId, int parcelId, String clientName) {
-        this.id = id;
+    public AlertDTO(String managerMessage, String clientMessage, String timestamp, int volumeId, int parcelId, String clientName) {
         this.managerMessage = managerMessage;
         this.clientMessage = clientMessage;
         this.timestamp = timestamp;
         this.volumeId = volumeId;
         this.parcelId = parcelId;
         this.clientName = clientName;
-    }
-
-    public int getId() {
-        return id;
-    }
-
-    public void setId(int id) {
-        this.id = id;
     }
 
     public String getManagerMessage() {
@@ -89,7 +77,6 @@ public class AlertDTO implements Serializable {
     // Converts an entity Alert to a DTO Alert class
     public static AlertDTO from(Alert alert) {
         return new AlertDTO(
-                alert.getId(),
                 alert.getManagerMessage(),
                 alert.getClientMessage(),
                 alert.getTimestamp(),

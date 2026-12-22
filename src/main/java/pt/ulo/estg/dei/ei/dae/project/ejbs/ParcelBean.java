@@ -51,10 +51,34 @@ public class ParcelBean {
 
     public List<Parcel> findAll() {
         // "getAllParcels" is resolved into the correct JPQL statement.
-        return entityManager.createNamedQuery(
+        List<Parcel> parcels = entityManager.createNamedQuery(
                 "getAllParcels",
                 Parcel.class
         ).getResultList();
+
+        for (Parcel parcel : parcels) {
+            for (Volume volume : parcel.getVolumes()) {
+                volume.getAlerts().size();
+            }
+        }
+
+        return parcels;
+    }
+
+    public List<Parcel> findByClient(String username) {
+        List<Parcel> parcels = entityManager.createNamedQuery(
+                        "findByClient",
+                        Parcel.class
+                ).setParameter("username", username)
+                .getResultList();
+
+        for (Parcel parcel : parcels) {
+            for (Volume volume : parcel.getVolumes()) {
+                volume.getAlerts().size();
+            }
+        }
+
+        return parcels;
     }
 
     public Parcel find(int id) throws MyEntityNotFoundException {
