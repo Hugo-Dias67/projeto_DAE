@@ -7,12 +7,16 @@ import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.SecurityContext;
+import pt.ulo.estg.dei.ei.dae.project.dtos.MeasurementDTO;
+import pt.ulo.estg.dei.ei.dae.project.dtos.ParcelDTO;
 import pt.ulo.estg.dei.ei.dae.project.dtos.SensorDTO;
 import pt.ulo.estg.dei.ei.dae.project.ejbs.SensorBean;
+import pt.ulo.estg.dei.ei.dae.project.entities.Parcel;
 import pt.ulo.estg.dei.ei.dae.project.entities.Sensor;
 import pt.ulo.estg.dei.ei.dae.project.exceptions.MyEntityNotFoundException;
 import pt.ulo.estg.dei.ei.dae.project.security.Authenticated;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Path("sensors") // This service lives at: /api/sensors/...
@@ -30,14 +34,26 @@ public class SensorService {
 
     @GET
     @Path("/")
+    @RolesAllowed({"Client"})
     public List<SensorDTO> getAll() {
-        List<Sensor> sensors = sensorBean.findAll();
-        return SensorDTO.from(sensors);
+        var principal = securityContext.getUserPrincipal();
+        var isManager = securityContext.isUserInRole("Manager");
+
+        List<Sensor> sensors = isManager ? sensorBean.findAllActive() : sensorBean.findActiveByClient(principal.getName());
+
+        List<SensorDTO> sensorDTOs = new ArrayList<>();
+        for (Sensor sensor : sensors) {
+            var sensorDTO = SensorDTO.from(sensor);
+            sensorDTO.setMeasurements(MeasurementDTO.from(sensor.getMeasurements()));
+            sensorDTOs.add(sensorDTO);
+        }
+
+        return sensorDTOs;
     }
 
     @GET
     @Path("{id}")
-    @RolesAllowed({"Manager","Client"})
+    @RolesAllowed({"Client"})
     public Response getSensor(@PathParam("id") String id) throws MyEntityNotFoundException {
         var sensor = sensorBean.find(id);
         if (sensor == null) {
