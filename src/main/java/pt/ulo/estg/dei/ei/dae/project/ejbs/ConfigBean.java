@@ -84,7 +84,7 @@ public class ConfigBean {
             volumeBean.create(
                     2,
                     "Própria",
-                    2,
+                    1,
                     "em distribuição",
                     List.of(new ProductDTO(2, null, 0)),
                     List.of(
@@ -111,7 +111,7 @@ public class ConfigBean {
             volumeBean.create(
                     3,
                     "Própria",
-                    3,
+                    1,
                     "em distribuição",
                     List.of(
                             new ProductDTO(3, null, 0),
