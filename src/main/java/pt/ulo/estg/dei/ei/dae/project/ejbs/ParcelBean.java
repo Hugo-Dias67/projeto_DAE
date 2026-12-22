@@ -8,6 +8,7 @@ import jakarta.validation.ConstraintViolationException;
 import pt.ulo.estg.dei.ei.dae.project.entities.Client;
 import pt.ulo.estg.dei.ei.dae.project.entities.Parcel;
 import pt.ulo.estg.dei.ei.dae.project.entities.Sensor;
+import pt.ulo.estg.dei.ei.dae.project.entities.Volume;
 import pt.ulo.estg.dei.ei.dae.project.exceptions.MyConstraintViolationException;
 import pt.ulo.estg.dei.ei.dae.project.exceptions.MyEntityNotFoundException;
 
@@ -23,7 +24,7 @@ public class ParcelBean {
     @EJB
     private ClientBean clientBean;
 
-    public void create(int id,String status, LocalDate expeditionDate, String client_username) throws MyEntityNotFoundException, MyConstraintViolationException {
+    public void create(int id,String status, String expeditionDate, String client_username) throws MyEntityNotFoundException, MyConstraintViolationException {
         Client client = clientBean.find(client_username);
         if(client == null){
             throw new MyEntityNotFoundException("Client with username " + client_username + " not found.");
@@ -60,6 +61,15 @@ public class ParcelBean {
         var parcel = entityManager.find(Parcel.class, id);
         if (parcel == null) {
             throw new MyEntityNotFoundException("Parcel with id " + id + " not found");
+        }
+        return parcel;
+    }
+
+    public Parcel findWithVolumes(int id) throws MyEntityNotFoundException {
+        Parcel parcel = find(id);
+        for (Volume volume : parcel.getVolumes()) {
+            volume.getAlerts().size();
+            volume.getProducts().size();
         }
         return parcel;
     }

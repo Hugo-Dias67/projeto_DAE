@@ -22,7 +22,7 @@ public class Parcel {
     @NotNull
     private String status;
 
-    private LocalDate expeditionDate;
+    private String expeditionDate;
 
     @ManyToOne
     @JoinColumn(name = "client_id")
@@ -34,7 +34,7 @@ public class Parcel {
     public Parcel() {
     }
 
-    public Parcel(int id, String status, LocalDate expeditionDate, Client client) {
+    public Parcel(int id, String status, String expeditionDate, Client client) {
         this.id = id;
         this.status = status;
         this.expeditionDate = expeditionDate;
@@ -57,11 +57,11 @@ public class Parcel {
         this.status = status;
     }
 
-    public LocalDate getExpeditionDate() {
+    public String getExpeditionDate() {
         return expeditionDate;
     }
 
-    public void setExpeditionDate(LocalDate expeditionDate) {
+    public void setExpeditionDate(String expeditionDate) {
         this.expeditionDate = expeditionDate;
     }
 

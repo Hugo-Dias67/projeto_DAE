@@ -13,7 +13,7 @@ public class ParcelDTO implements Serializable {
 
     private String status, clientName;
 
-    private LocalDate expeditionDate;
+    private String expeditionDate;
 
     private int numberOfVolumes;
 
@@ -24,7 +24,7 @@ public class ParcelDTO implements Serializable {
     public ParcelDTO() {
     }
 
-    public ParcelDTO(int id, String status, String clientName, LocalDate expeditionDate, int numberOfVolumes, boolean alert) {
+    public ParcelDTO(int id, String status, String clientName, String expeditionDate, int numberOfVolumes, boolean alert) {
         this.id = id;
         this.status = status;
         this.clientName = clientName;
@@ -57,11 +57,11 @@ public class ParcelDTO implements Serializable {
         this.clientName = clientName;
     }
 
-    public LocalDate getExpeditionDate() {
+    public String getExpeditionDate() {
         return expeditionDate;
     }
 
-    public void setExpeditionDate(LocalDate expeditionDate) {
+    public void setExpeditionDate(String expeditionDate) {
         this.expeditionDate = expeditionDate;
     }
 

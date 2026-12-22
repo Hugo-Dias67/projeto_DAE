@@ -35,6 +35,9 @@ public class ProductService {
     @RolesAllowed({"Manager","Client"})
     public Response get(@PathParam("id") int id) throws MyEntityNotFoundException {
         var product = productBean.find(id);
+        if (product == null) {
+            throw new MyEntityNotFoundException("Product " + id + " not found.");
+        }
         return Response.status(Response.Status.OK)
                 .entity(ProductDTO.from(product))
                 .build();

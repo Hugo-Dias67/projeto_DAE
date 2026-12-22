@@ -65,7 +65,7 @@ public class ConfigBean {
             sensorBean.create("sen_ace_002", "aceleracao", true);
 
             // Encomenda 1 (Maria - entregue, sensor desativado automaticamente)
-            parcelBean.create(1, "em distribuição", LocalDate.of(2026, 10, 12), "maria");
+            parcelBean.create(1, "em distribuição", "2026-10-12", "maria");
             volumeBean.create(
                     1,
                     1,
@@ -74,11 +74,11 @@ public class ConfigBean {
                     List.of(new ProductDTO(1, null, 0)),
                     List.of(new SensorDTO("sen_temp_000", "temperatura", true, 0, 0))
             );
-            measurementBean.create(1, "sen_temp_000", "-18.0 ºC", LocalDateTime.now().minusHours(5));
+            measurementBean.create(1, "sen_temp_000", "-18.0 ºC", LocalDateTime.now().minusHours(5).toString());
             volumeBean.updateStatus(1, VolumeBean.DELIVERED_STATUS);
 
             // Encomenda 2 (Maria - em distribuição, 2 volumes, com alerta de impacto)
-            parcelBean.create(2, "em distribuição", LocalDate.of(2026, 10, 10), "maria");
+            parcelBean.create(2, "em distribuição", "2026-10-10", "maria");
 
             // Volume 2: Televisão ABC com GPS, aceleração e alerta de impacto
             volumeBean.create(
@@ -92,7 +92,7 @@ public class ConfigBean {
                             new SensorDTO("sen_ace_001", "aceleracao", true, 0, 0)
                     )
             );
-            measurementBean.create(2, "sen_gps_001", "39.7344, -8.8210", LocalDateTime.now().minusMinutes(10));
+            measurementBean.create(2, "sen_gps_001", "39.7344, -8.8210", LocalDateTime.now().minusMinutes(10).toString());
             alertBean.create(1, 2, "sen_ace_001", 3, "20 g");
 
             // Volume 3: Gelados em caixa isotérmica (reutiliza o produto 1)
@@ -104,10 +104,10 @@ public class ConfigBean {
                     List.of(new ProductDTO(1, null, 0)),
                     List.of(new SensorDTO("sen_temp_001", "temperatura", true, 0, 0))
             );
-            measurementBean.create(4, "sen_temp_001", "-18.2 ºC", LocalDateTime.now().minusMinutes(5));
+            measurementBean.create(4, "sen_temp_001", "-18.2 ºC", LocalDateTime.now().minusMinutes(5).toString());
 
             // Encomenda 3 (Pedro - pronto para expedir)
-            parcelBean.create(3, "pronto para expedir", LocalDate.of(2026, 10, 14), "pedro");
+            parcelBean.create(3, "pronto para expedir", "2026-10-14", "pedro");
             volumeBean.create(
                     4,
                     3,
