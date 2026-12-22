@@ -1,155 +1,221 @@
 <script setup>
-import { useAuthStore } from '~/stores/auth-store.js'
+import { useAuthStore } from "~/stores/auth-store.js";
+import { ORDER_STATUSES, getStatusBadgeClass } from '~/utils/status.js'
 
 definePageMeta({
-  middleware: 'auth',
-})
+  middleware: "auth",
+});
 
-const route = useRoute()
-const config = useRuntimeConfig()
-const api = config.public.apiBase
-const { token, user } = storeToRefs(useAuthStore())
+const route = useRoute();
+const config = useRuntimeConfig();
+const api = config.public.apiBase;
+const { token, user } = storeToRefs(useAuthStore());
 
-const isManager = computed(() => user.value?.role === 'Manager' || user.value?.role === 'MANAGER')
+const isManager = computed(
+  () => user.value?.role === "Manager" || user.value?.role === "MANAGER",
+);
 
-const volume = ref(null)
-const newStatus = ref('')
-const errorMessage = ref('')
-const statusSuccess = ref('')
+const volume = ref(null);
+const newStatus = ref("");
+const errorMessage = ref("");
+const statusSuccess = ref("");
 
 async function fetchVolume() {
-  errorMessage.value = ''
+  errorMessage.value = "";
   try {
     const data = await $fetch(`${api}/volumes/${route.params.id}`, {
       headers: {
-        Accept: 'application/json',
+        Accept: "application/json",
         Authorization: `Bearer ${token.value}`,
       },
-    })
-    volume.value = data
-    newStatus.value = data.status
+    });
+    volume.value = data;
+    newStatus.value = data.status;
   } catch (e) {
-    errorMessage.value = e?.data || 'Erro ao carregar volume.'
+    errorMessage.value = e?.data || "Erro ao carregar volume.";
   }
 }
 
 async function updateStatus() {
-  statusSuccess.value = ''
-  errorMessage.value = ''
+  statusSuccess.value = "";
+  errorMessage.value = "";
   try {
     await $fetch(`${api}/volumes/${route.params.id}/status`, {
-      method: 'PUT',
+      method: "PUT",
       headers: {
-        'Content-Type': 'application/json',
+        "Content-Type": "application/json",
         Authorization: `Bearer ${token.value}`,
       },
       body: { status: newStatus.value },
-    })
-    volume.value.status = newStatus.value
-    statusSuccess.value = 'Estado do volume atualizado.'
+    });
+    volume.value.status = newStatus.value;
+    statusSuccess.value = "Estado do volume atualizado.";
   } catch (e) {
-    errorMessage.value = e?.data || 'Erro ao atualizar estado.'
+    errorMessage.value = e?.data || "Erro ao atualizar estado.";
   }
 }
 
 function getLastMeasurement(sensor) {
-  const list = sensor.measurements
-  if (!Array.isArray(list) || list.length === 0) return null
-  return list[list.length - 1]
+  const list = sensor.measurements;
+  if (!Array.isArray(list) || list.length === 0) return null;
+  return list[list.length - 1];
 }
 
 function formatMeasurementValue(m) {
-  if (!m) return '—'
-  const val = m.value ?? m.reading ?? m.measurement
-  if (val === undefined || val === null) return JSON.stringify(m)
-  return m.unit ? `${val} ${m.unit}` : `${val}`
+  if (!m) return "—";
+  const val = m.value ?? m.reading ?? m.measurement;
+  if (val === undefined || val === null) return JSON.stringify(m);
+  return m.unit ? `${val} ${m.unit}` : `${val}`;
 }
 
 function formatMeasurementTime(m) {
-  if (!m) return '—'
-  const raw = m.timestamp ?? m.date ?? m.createdAt
-  if (!raw) return '—'
-  const d = new Date(raw)
-  return isNaN(d.getTime()) ? raw : d.toLocaleString('pt-PT')
+  if (!m) return "—";
+  const raw = m.timestamp ?? m.date ?? m.createdAt;
+  if (!raw) return "—";
+  const d = new Date(raw);
+  return isNaN(d.getTime()) ? raw : d.toLocaleString("pt-PT");
 }
 
 async function toggleSensorStatus(sensor) {
-  errorMessage.value = ''
-  statusSuccess.value = ''
-  const nextStatus = !sensor.status
+  errorMessage.value = "";
+  statusSuccess.value = "";
+  const nextStatus = !sensor.status;
   try {
     await $fetch(`${api}/sensors/${sensor.id}/status`, {
-      method: 'PUT',
+      method: "PUT",
       headers: {
-        'Content-Type': 'application/json',
+        "Content-Type": "application/json",
         Authorization: `Bearer ${token.value}`,
       },
       body: { status: nextStatus },
-    })
-    sensor.status = nextStatus
-    statusSuccess.value = `Sensor #${sensor.id} ${nextStatus ? 'ativado' : 'desativado'}.`
+    });
+    sensor.status = nextStatus;
+    statusSuccess.value = `Sensor #${sensor.id} ${nextStatus ? "ativado" : "desativado"}.`;
   } catch (e) {
-    errorMessage.value = e?.data || `Erro ao atualizar estado do sensor #${sensor.id}.`
+    errorMessage.value =
+      e?.data || `Erro ao atualizar estado do sensor #${sensor.id}.`;
   }
 }
 
-onMounted(fetchVolume)
+onMounted(fetchVolume);
 </script>
 
 <template>
   <div class="space-y-6">
-    <div v-if="errorMessage" class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+    <div
+      v-if="errorMessage"
+      class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+    >
       {{ errorMessage }}
     </div>
-    <div v-if="statusSuccess" class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
+    <div
+      v-if="statusSuccess"
+      class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700"
+    >
       {{ statusSuccess }}
     </div>
 
-    <div v-if="volume" class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+    <div
+      v-if="volume"
+      class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
+    >
       <div class="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <nuxt-link :to="`/parcels/${volume.parcelId}`" class="text-xs font-semibold text-blue-600 hover:underline">
+          <nuxt-link
+            :to="`/parcels/${volume.parcelId}`"
+            class="text-xs font-semibold text-blue-600 hover:underline"
+          >
             ← Voltar à Encomenda #{{ volume.parcelId }}
           </nuxt-link>
-          <h1 class="mt-1 text-2xl font-bold tracking-tight text-slate-900">Volume #{{ volume.id }}</h1>
-          <p class="mt-1 text-sm text-slate-500">Embalagem: {{ volume.packagingType || '—' }}</p>
+          <h1 class="mt-1 text-2xl font-bold tracking-tight text-slate-900">
+            Volume #{{ volume.id }}
+          </h1>
+          <p class="mt-1 text-sm text-slate-500">
+            Embalagem: {{ volume.packagingType || "—" }}
+          </p>
         </div>
-        <span class="rounded-full bg-blue-50 px-3 py-1 text-xs font-bold uppercase text-blue-700">
+        <span
+          class="rounded-full bg-blue-50 px-3 py-1 text-xs font-bold uppercase text-blue-700"
+        >
           {{ volume.status }}
         </span>
       </div>
 
-      <form v-if="isManager" @submit.prevent="updateStatus" class="mt-5 flex flex-wrap items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 p-3">
-        <label class="text-xs font-semibold uppercase tracking-wider text-slate-500">Alterar estado:</label>
-        <input v-model="newStatus" required class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm outline-none focus:border-blue-500" />
-        <button type="submit" class="rounded-lg bg-blue-600 px-3.5 py-1.5 text-sm font-semibold text-white hover:bg-blue-700">
+      <form
+        v-if="isManager"
+        @submit.prevent="updateStatus"
+        class="mt-5 flex flex-wrap items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 p-3"
+      >
+        <label
+          class="text-xs font-semibold uppercase tracking-wider text-slate-500"
+          >Alterar estado:</label
+        >
+        <select
+          v-model="newStatus"
+          required
+          class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm outline-none focus:border-blue-500"
+        >
+          <option v-for="s in ORDER_STATUSES" :key="s" :value="s">
+            {{ s }}
+          </option>
+        </select>
+        <button
+          type="submit"
+          class="rounded-lg bg-blue-600 px-3.5 py-1.5 text-sm font-semibold text-white hover:bg-blue-700"
+        >
           Guardar
         </button>
       </form>
     </div>
 
-    <div v-if="volume" class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+    <div
+      v-if="volume"
+      class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
+    >
       <h2 class="text-lg font-bold text-slate-900">Produtos neste Volume</h2>
-      <div v-if="!volume.products || volume.products.length === 0" class="mt-3 text-sm text-slate-400">
+      <div
+        v-if="!volume.products || volume.products.length === 0"
+        class="mt-3 text-sm text-slate-400"
+      >
         Sem produtos associados.
       </div>
-      <ul v-else class="mt-3 divide-y divide-slate-200 rounded-xl border border-slate-200">
-        <li v-for="p in volume.products" :key="p.id" class="flex items-center justify-between px-4 py-3 text-sm">
-          <span class="font-medium text-slate-900">{{ p.name || `Produto #${p.id}` }}</span>
+      <ul
+        v-else
+        class="mt-3 divide-y divide-slate-200 rounded-xl border border-slate-200"
+      >
+        <li
+          v-for="p in volume.products"
+          :key="p.id"
+          class="flex items-center justify-between px-4 py-3 text-sm"
+        >
+          <span class="font-medium text-slate-900">{{
+            p.name || `Produto #${p.id}`
+          }}</span>
           <span class="text-xs text-slate-500">ID #{{ p.id }}</span>
         </li>
       </ul>
     </div>
 
-    <div v-if="volume" class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+    <div
+      v-if="volume"
+      class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
+    >
       <h2 class="text-lg font-bold text-slate-900">Sensores & Leituras</h2>
-      <p v-if="!volume.sensors || volume.sensors.length === 0" class="mt-2 text-sm text-slate-400">
+      <p
+        v-if="!volume.sensors || volume.sensors.length === 0"
+        class="mt-2 text-sm text-slate-400"
+      >
         Nenhum sensor associado a este volume ainda.
       </p>
 
-      <div v-else class="mt-4 overflow-x-auto rounded-xl border border-slate-200">
+      <div
+        v-else
+        class="mt-4 overflow-x-auto rounded-xl border border-slate-200"
+      >
         <table class="w-full text-left text-sm">
-          <thead class="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-500">
+          <thead
+            class="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-500"
+          >
             <tr>
               <th class="px-4 py-3">Sensor ID</th>
               <th class="px-4 py-3">Tipo</th>
@@ -160,11 +226,19 @@ onMounted(fetchVolume)
             </tr>
           </thead>
           <tbody class="divide-y divide-slate-200 bg-white">
-            <tr v-for="sensor in volume.sensors" :key="sensor.id" class="hover:bg-slate-50">
-              <td class="px-4 py-3 font-semibold text-slate-900">{{ sensor.id }}</td>
-              <td class="px-4 py-3 text-slate-700">{{ sensor.type || '—' }}</td>
+            <tr
+              v-for="sensor in volume.sensors"
+              :key="sensor.id"
+              class="hover:bg-slate-50"
+            >
+              <td class="px-4 py-3 font-semibold text-slate-900">
+                {{ sensor.id }}
+              </td>
+              <td class="px-4 py-3 text-slate-700">{{ sensor.type || "—" }}</td>
               <td class="px-4 py-3">
-                <span class="rounded-lg bg-slate-100 px-2.5 py-1 font-mono text-xs font-semibold text-slate-900">
+                <span
+                  class="rounded-lg bg-slate-100 px-2.5 py-1 font-mono text-xs font-semibold text-slate-900"
+                >
                   {{ formatMeasurementValue(getLastMeasurement(sensor)) }}
                 </span>
               </td>
@@ -180,7 +254,7 @@ onMounted(fetchVolume)
                       : 'bg-slate-100 text-slate-600',
                   ]"
                 >
-                  {{ sensor.status ? 'Ativo' : 'Inativo' }}
+                  {{ sensor.status ? "Ativo" : "Inativo" }}
                 </span>
               </td>
               <td v-if="isManager" class="px-4 py-3 text-right">
@@ -188,7 +262,7 @@ onMounted(fetchVolume)
                   @click="toggleSensorStatus(sensor)"
                   class="rounded-lg border border-slate-200 bg-white px-3 py-1 text-xs font-semibold text-slate-700 transition hover:bg-slate-100"
                 >
-                  {{ sensor.status ? 'Desativar' : 'Ativar' }}
+                  {{ sensor.status ? "Desativar" : "Ativar" }}
                 </button>
               </td>
             </tr>
