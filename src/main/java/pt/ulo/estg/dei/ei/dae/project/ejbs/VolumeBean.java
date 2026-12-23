@@ -11,10 +11,13 @@ import pt.ulo.estg.dei.ei.dae.project.entities.Parcel;
 import pt.ulo.estg.dei.ei.dae.project.entities.Product;
 import pt.ulo.estg.dei.ei.dae.project.entities.Sensor;
 import pt.ulo.estg.dei.ei.dae.project.entities.Volume;
+import pt.ulo.estg.dei.ei.dae.project.exceptions.MyBusinessRuleViolationException;
 import pt.ulo.estg.dei.ei.dae.project.exceptions.MyConstraintViolationException;
 import pt.ulo.estg.dei.ei.dae.project.exceptions.MyEntityExistsException;
 import pt.ulo.estg.dei.ei.dae.project.exceptions.MyEntityNotFoundException;
 
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -23,13 +26,18 @@ public class VolumeBean {
 
     public static final String DELIVERED_STATUS = "entregue ao cliente";
 
+    private static final DateTimeFormatter TIMESTAMP_FMT = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm:ss");
+
     @PersistenceContext
     private EntityManager entityManager;
 
     @EJB
     private ParcelBean parcelBean;
 
-    public void create(int parcel_id, String packaging_type, int number, String status, List<ProductDTO> products, List<SensorDTO> sensors) throws MyEntityNotFoundException, MyEntityExistsException, MyConstraintViolationException {
+    @EJB
+    private MeasurementBean measurementBean;
+
+    public void create(int parcel_id, String packaging_type, int number, String status, List<ProductDTO> products, List<SensorDTO> sensors) throws MyBusinessRuleViolationException, MyEntityNotFoundException, MyEntityExistsException, MyConstraintViolationException {
         Parcel parcel = parcelBean.find(parcel_id);
         if(parcel == null){
             throw new MyEntityNotFoundException("Parcel with id " + parcel_id + " not found.");
@@ -57,23 +65,20 @@ public class VolumeBean {
                     throw new MyEntityNotFoundException("Sensor with id " + s.getId() + " not found.");
                 }
                 if (sensor.getVolume() != null) {
-                    throw new MyEntityExistsException(
-                            "Sensor with id " + s.getId() + " is already assigned to volume " + sensor.getVolume().getId() + "."
-                    );
+                    throw new MyEntityExistsException("Sensor with id " + s.getId() + " is already assigned to volume " + sensor.getVolume().getId() + ".");
                 }
             }
         }
 
+        Volume volume;
         try {
-            var volume = new Volume(packaging_type, number, status);
+            volume = new Volume(packaging_type, number, status);
             parcel.addVolume(volume);
             entityManager.persist(volume);
 
-            if (products != null) {
-                for (ProductDTO p : products) {
-                    Product product = entityManager.find(Product.class, p.getId());
-                    volume.addProduct(product);
-                }
+            for (ProductDTO p : products) {
+                Product product = entityManager.find(Product.class, p.getId());
+                volume.addProduct(product);
             }
 
             if (sensors != null) {
@@ -88,6 +93,25 @@ public class VolumeBean {
         } catch (ConstraintViolationException e) {
             throw new MyConstraintViolationException(e);
         }
+
+        String timestamp = LocalDateTime.now().format(TIMESTAMP_FMT);
+        for (Sensor sensor : volume.getSensors()) {
+            String initialValue = getInitialReading(sensor.getType());
+            measurementBean.create(sensor.getId(), initialValue, timestamp);
+        }
+    }
+
+    private String getInitialReading(String type) {
+        if ("temperatura".equalsIgnoreCase(type)) {
+            return "30000.0 ºC";
+        } else if ("aceleracao".equalsIgnoreCase(type)) {
+            return "0.0 g";
+        } else if ("pressao".equalsIgnoreCase(type)) {
+            return "1013 hPa";
+        } else if ("gps".equalsIgnoreCase(type)) {
+            return "0.0, 0.0";
+        }
+        return "0";
     }
 
     public Volume updateStatus(int id, String newStatus) throws MyEntityNotFoundException {

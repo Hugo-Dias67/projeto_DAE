@@ -13,6 +13,7 @@ import pt.ulo.estg.dei.ei.dae.project.ejbs.VolumeBean;
 import pt.ulo.estg.dei.ei.dae.project.entities.Parcel;
 import pt.ulo.estg.dei.ei.dae.project.entities.Sensor;
 import pt.ulo.estg.dei.ei.dae.project.entities.Volume;
+import pt.ulo.estg.dei.ei.dae.project.exceptions.MyBusinessRuleViolationException;
 import pt.ulo.estg.dei.ei.dae.project.exceptions.MyConstraintViolationException;
 import pt.ulo.estg.dei.ei.dae.project.exceptions.MyEntityExistsException;
 import pt.ulo.estg.dei.ei.dae.project.exceptions.MyEntityNotFoundException;
@@ -120,7 +121,7 @@ public class ParcelService {
 
     @POST
     @Path("/")
-    public Response create(ParcelDTO parcelDTO) throws MyEntityNotFoundException, MyEntityExistsException, MyConstraintViolationException {
+    public Response create(ParcelDTO parcelDTO) throws MyBusinessRuleViolationException, MyEntityNotFoundException, MyEntityExistsException, MyConstraintViolationException {
         if (parcelDTO == null) {
             return Response.status(Response.Status.BAD_REQUEST).entity("Parcel data is required.").build();
         }
@@ -164,7 +165,7 @@ public class ParcelService {
 
     @PUT
     @Path("{id}/volumes")
-    public Response createVolume(@PathParam("id") int id, VolumeDTO volumeDTO) throws MyEntityNotFoundException, MyEntityExistsException, MyConstraintViolationException {
+    public Response createVolume(@PathParam("id") int id, VolumeDTO volumeDTO) throws MyBusinessRuleViolationException, MyEntityNotFoundException, MyEntityExistsException, MyConstraintViolationException {
         if (volumeDTO == null) {
             return Response.status(Response.Status.BAD_REQUEST).entity("Volume data is required.").build();
         }
