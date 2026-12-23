@@ -30,32 +30,7 @@ Accept: text/plain
 > {% client.global.set("auth_token_pedro", response.body); %}
 
 
-### Teste
-POST http://localhost:8080/project/api/parcels
-Authorization: Bearer {{auth_token_manager}}
-Content-Type: application/json
-Accept: application/json
-
-{
-  "status": "em distribuição",
-  "expeditionDate": "2026-12-23",
-  "clientName": "maria",
-  "volumes": [
-    {
-      "packagingType": "Isotérmica",
-      "number": 1,
-      "status": "em distribuição",
-      "products": [
-        { "id": 1, "name": "Gelado de Morango XPTO" }
-      ],
-      "sensors": [
-        { "id": "sen_temp_002", "type": "temperatura", "status": true }
-      ]
-    }
-  ]
-}
-
 ### Teste fifa
-GET http://localhost:8080/project/api/parcels
+GET http://localhost:8080/project/api/volumes
 Authorization: Bearer {{auth_token_manager}}
 Accept: application/json

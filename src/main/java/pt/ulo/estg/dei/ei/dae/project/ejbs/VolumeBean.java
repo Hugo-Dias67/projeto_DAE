@@ -35,6 +35,11 @@ public class VolumeBean {
             throw new MyEntityNotFoundException("Parcel with id " + parcel_id + " not found.");
         }
 
+        boolean numberExists = parcel.getVolumes().stream().anyMatch(v -> v.getNumber() == number);
+        if (numberExists) {
+            throw new MyEntityExistsException("Volume with number " + number + " already exists in parcel " + parcel_id + ".");
+        }
+
         if (products != null) {
             for (ProductDTO p : products) {
                 if (entityManager.find(Product.class, p.getId()) == null) {
