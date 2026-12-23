@@ -7,7 +7,6 @@ import jakarta.ejb.Startup;
 import pt.ulo.estg.dei.ei.dae.project.dtos.ProductDTO;
 import pt.ulo.estg.dei.ei.dae.project.dtos.SensorDTO;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.logging.Logger;
@@ -60,12 +59,12 @@ public class ConfigBean {
             sensorBean.create("sen_temp_001", "temperatura", true);
             sensorBean.create("sen_gps_002", "gps", true);
             sensorBean.create("sen_ace_002", "aceleracao", true);
-            sensorBean.create("sen_ace_003", "aceleracao", true);
+            sensorBean.create("sen_temp_002", "temperatura", true);
 
             // Encomenda 1 (Maria - entregue, sensor desativado automaticamente)
-            parcelBean.create("em distribuição", "2026-10-12", "maria");
+            var p1 = parcelBean.create("em distribuição", "2026-10-12", "maria", null);
             volumeBean.create(
-                    1,
+                    p1.getId(),
                     "Isotérmica",
                     1,
                     "em distribuição",
@@ -76,11 +75,11 @@ public class ConfigBean {
             volumeBean.updateStatus(1, VolumeBean.DELIVERED_STATUS);
 
             // Encomenda 2 (Maria - em distribuição, 2 volumes, com alerta de impacto)
-            parcelBean.create("em distribuição", "2026-10-10", "maria");
+            var p2 = parcelBean.create("em distribuição", "2026-10-10", "maria", null);
 
             // Volume 2: Televisão ABC com GPS, aceleração e alerta de impacto
             volumeBean.create(
-                    2,
+                    p2.getId(),
                     "Própria",
                     1,
                     "em distribuição",
@@ -94,7 +93,7 @@ public class ConfigBean {
 
             // Volume 3: Gelados em caixa isotérmica (reutiliza o produto 1)
             volumeBean.create(
-                    2,
+                    p2.getId(),
                     "Isotérmica",
                     2,
                     "em distribuição",
@@ -104,9 +103,9 @@ public class ConfigBean {
             measurementBean.create("sen_temp_001", "-18.2 ºC", LocalDateTime.now().minusMinutes(5).toString());
 
             // Encomenda 3 (Pedro - pronto para expedir)
-            parcelBean.create("pronto para expedir", "2026-10-14", "pedro");
+            var p3 = parcelBean.create("pronto para expedir", "2026-10-14", "pedro", null);
             volumeBean.create(
-                    3,
+                    p3.getId(),
                     "Própria",
                     1,
                     "em distribuição",
@@ -119,6 +118,7 @@ public class ConfigBean {
                             new SensorDTO("sen_ace_002", "aceleracao", true, 0, 0)
                     )
             );
+
         } catch (Exception e) {
             logger.severe("Failed to populate database: " + e.getMessage());
         }

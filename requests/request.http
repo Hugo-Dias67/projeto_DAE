@@ -30,12 +30,32 @@ Accept: text/plain
 > {% client.global.set("auth_token_pedro", response.body); %}
 
 
-### =========================================================
-### 1. GET /api/volumes/{id}  (Manager e Client dono)
-### =========================================================
-
-### 1.1 [200 OK] Manager vê volume 1 (maria)
-GET http://localhost:8080/project/api/parcels/1
+### Teste
+POST http://localhost:8080/project/api/parcels
 Authorization: Bearer {{auth_token_manager}}
+Content-Type: application/json
 Accept: application/json
 
+{
+  "status": "em distribuição",
+  "expeditionDate": "2026-12-23",
+  "clientName": "maria",
+  "volumes": [
+    {
+      "packagingType": "Isotérmica",
+      "number": 1,
+      "status": "em distribuição",
+      "products": [
+        { "id": 1, "name": "Gelado de Morango XPTO" }
+      ],
+      "sensors": [
+        { "id": "sen_temp_002", "type": "temperatura", "status": true }
+      ]
+    }
+  ]
+}
+
+### Teste fifa
+GET http://localhost:8080/project/api/parcels
+Authorization: Bearer {{auth_token_manager}}
+Accept: application/json

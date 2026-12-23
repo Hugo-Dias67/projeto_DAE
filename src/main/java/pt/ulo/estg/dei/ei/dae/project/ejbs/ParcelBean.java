@@ -5,11 +5,13 @@ import jakarta.ejb.Stateless;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import jakarta.validation.ConstraintViolationException;
+import pt.ulo.estg.dei.ei.dae.project.dtos.VolumeDTO;
 import pt.ulo.estg.dei.ei.dae.project.entities.Client;
 import pt.ulo.estg.dei.ei.dae.project.entities.Parcel;
 import pt.ulo.estg.dei.ei.dae.project.entities.Sensor;
 import pt.ulo.estg.dei.ei.dae.project.entities.Volume;
 import pt.ulo.estg.dei.ei.dae.project.exceptions.MyConstraintViolationException;
+import pt.ulo.estg.dei.ei.dae.project.exceptions.MyEntityExistsException;
 import pt.ulo.estg.dei.ei.dae.project.exceptions.MyEntityNotFoundException;
 
 import java.time.LocalDate;
@@ -27,7 +29,7 @@ public class ParcelBean {
     @EJB
     private VolumeBean volumeBean;
 
-    public void create(String status, String expeditionDate, String client_username) throws MyEntityNotFoundException, MyConstraintViolationException {
+    public Parcel create(String status, String expeditionDate, String client_username, List<VolumeDTO> volumes) throws MyEntityExistsException, MyEntityNotFoundException, MyConstraintViolationException {
         Client client = clientBean.find(client_username);
         if(client == null){
             throw new MyEntityNotFoundException("Client with username " + client_username + " not found.");
@@ -38,6 +40,20 @@ public class ParcelBean {
             client.addParcel(parcel);
             entityManager.persist(parcel);
             entityManager.flush();
+
+            if (volumes != null && !volumes.isEmpty()) {
+                for (VolumeDTO v : volumes) {
+                    volumeBean.create(
+                            parcel.getId(),
+                            v.getPackagingType(),
+                            v.getNumber(),
+                            v.getStatus(),
+                            v.getProducts(),
+                            v.getSensors()
+                    );
+                }
+            }
+            return parcel;
         } catch (ConstraintViolationException e) {
             throw new MyConstraintViolationException(e);
         }
