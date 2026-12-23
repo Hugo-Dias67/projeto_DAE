@@ -104,14 +104,6 @@ public class SensorBean {
         sensor.setStatus(status);
     }
 
-    public List<Sensor> findAll() {
-        // "getAllSensors" is resolved into the correct JPQL statement.
-        return entityManager.createNamedQuery(
-                "getAllSensors",
-                Sensor.class
-        ).getResultList();
-    }
-
     public Sensor find(String id) throws MyEntityNotFoundException {
         var sensor = entityManager.find(Sensor.class, id);
         if (sensor == null) {
@@ -122,7 +114,20 @@ public class SensorBean {
 
     public List<Sensor> findAllActive() {
         List<Sensor> sensors = entityManager.createNamedQuery(
-                        "getActiveSensors",
+                "getAllActiveSensors",
+                Sensor.class
+        ).getResultList();
+
+        for (Sensor sensor : sensors) {
+            sensor.getMeasurements().size();
+        }
+
+        return sensors;
+    }
+
+    public List<Sensor> findAllDisabled() {
+        List<Sensor> sensors = entityManager.createNamedQuery(
+                        "getDisabledSensors",
                         Sensor.class
                 ).getResultList();
 
