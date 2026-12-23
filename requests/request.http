@@ -31,6 +31,6 @@ Accept: text/plain
 
 
 ### Teste fifa
-GET http://localhost:8080/project/api/volumes
+GET http://localhost:8080/project/api/volumes/2
 Authorization: Bearer {{auth_token_manager}}
 Accept: application/json

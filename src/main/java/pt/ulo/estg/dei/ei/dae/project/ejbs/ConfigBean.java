@@ -33,9 +33,6 @@ public class ConfigBean {
     @EJB
     private ProductBean productBean;
 
-    @EJB
-    private MeasurementBean measurementBean;
-
     private static final Logger logger = Logger.getLogger("ejbs.ConfigBean");
 
     @PostConstruct
@@ -53,13 +50,13 @@ public class ConfigBean {
             productBean.create("Gato FIFA", 11);
 
             // Sensores
-            sensorBean.create("sen_temp_000", "temperatura", true);
-            sensorBean.create("sen_gps_001", "gps", true);
-            sensorBean.create("sen_ace_001", "aceleracao", true);
-            sensorBean.create("sen_temp_001", "temperatura", true);
-            sensorBean.create("sen_gps_002", "gps", true);
-            sensorBean.create("sen_ace_002", "aceleracao", true);
-            sensorBean.create("sen_temp_002", "temperatura", true);
+            sensorBean.create("sen_temp_000", "temperatura", false);
+            sensorBean.create("sen_gps_001", "gps", false);
+            sensorBean.create("sen_ace_001", "aceleracao", false);
+            sensorBean.create("sen_temp_001", "temperatura", false);
+            sensorBean.create("sen_gps_002", "gps", false);
+            sensorBean.create("sen_ace_002", "aceleracao", false);
+            sensorBean.create("sen_temp_002", "temperatura", false);
 
             // Encomenda 1 (Maria - entregue, sensor desativado automaticamente)
             var p1 = parcelBean.create("em distribuição", "2026-10-12", "maria", null);
@@ -71,7 +68,6 @@ public class ConfigBean {
                     List.of(new ProductDTO(1, null, 0)),
                     List.of(new SensorDTO("sen_temp_000", "temperatura", true, 0, 0))
             );
-            measurementBean.create("sen_temp_000", "25 ºC", LocalDateTime.now().minusHours(5).toString());
             volumeBean.updateStatus(1, VolumeBean.DELIVERED_STATUS);
 
             // Encomenda 2 (Maria - em distribuição, 2 volumes, com alerta de impacto)
@@ -89,7 +85,6 @@ public class ConfigBean {
                             new SensorDTO("sen_ace_001", "aceleracao", true, 0, 0)
                     )
             );
-            measurementBean.create("sen_gps_001", "39.7344, -8.8210", LocalDateTime.now().minusMinutes(10).toString());
 
             // Volume 3: Gelados em caixa isotérmica (reutiliza o produto 1)
             volumeBean.create(
@@ -100,7 +95,6 @@ public class ConfigBean {
                     List.of(new ProductDTO(1, null, 0)),
                     List.of(new SensorDTO("sen_temp_001", "temperatura", true, 0, 0))
             );
-            measurementBean.create("sen_temp_001", "-18.2 ºC", LocalDateTime.now().minusMinutes(5).toString());
 
             // Encomenda 3 (Pedro - pronto para expedir)
             var p3 = parcelBean.create("pronto para expedir", "2026-10-14", "pedro", null);

@@ -10,6 +10,7 @@ import pt.ulo.estg.dei.ei.dae.project.entities.Client;
 import pt.ulo.estg.dei.ei.dae.project.entities.Parcel;
 import pt.ulo.estg.dei.ei.dae.project.entities.Sensor;
 import pt.ulo.estg.dei.ei.dae.project.entities.Volume;
+import pt.ulo.estg.dei.ei.dae.project.exceptions.MyBusinessRuleViolationException;
 import pt.ulo.estg.dei.ei.dae.project.exceptions.MyConstraintViolationException;
 import pt.ulo.estg.dei.ei.dae.project.exceptions.MyEntityExistsException;
 import pt.ulo.estg.dei.ei.dae.project.exceptions.MyEntityNotFoundException;
@@ -29,7 +30,7 @@ public class ParcelBean {
     @EJB
     private VolumeBean volumeBean;
 
-    public Parcel create(String status, String expeditionDate, String client_username, List<VolumeDTO> volumes) throws MyEntityExistsException, MyEntityNotFoundException, MyConstraintViolationException {
+    public Parcel create(String status, String expeditionDate, String client_username, List<VolumeDTO> volumes) throws MyBusinessRuleViolationException, MyEntityExistsException, MyEntityNotFoundException, MyConstraintViolationException {
         Client client = clientBean.find(client_username);
         if(client == null){
             throw new MyEntityNotFoundException("Client with username " + client_username + " not found.");
