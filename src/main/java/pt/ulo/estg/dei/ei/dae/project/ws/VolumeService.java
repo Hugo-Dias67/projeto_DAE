@@ -57,7 +57,9 @@ public class VolumeService {
         }
         volumeDTO.setSensors(sensorDTOs);
 
-        return Response.ok(volumeDTO).build();
+        return Response.status(Response.Status.OK)
+                .entity(volumeDTO)
+                .build();
     }
 
     @POST

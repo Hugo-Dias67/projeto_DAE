@@ -70,7 +70,9 @@ public class SensorService {
         }
 
         var sensorDTO = SensorDTO.from(sensor);
-        return Response.ok(sensorDTO).build();
+        return Response.status(Response.Status.OK)
+                .entity(sensorDTO)
+                .build();
     }
 
     @POST
