@@ -62,25 +62,6 @@ public class VolumeService {
                 .build();
     }
 
-    @POST
-    @Path("/")
-    public Response create(VolumeDTO volumeDTO) throws MyEntityNotFoundException, MyEntityExistsException, MyConstraintViolationException {
-        if (volumeDTO == null) {
-            return Response.status(Response.Status.BAD_REQUEST).entity("Volume data is required.").build();
-        }
-        volumeBean.create(
-                volumeDTO.getParcelId(),
-                volumeDTO.getPackagingType(),
-                volumeDTO.getNumber(),
-                volumeDTO.getStatus(),
-                volumeDTO.getProducts(),
-                volumeDTO.getSensors()
-        );
-        return Response.status(Response.Status.CREATED)
-                .entity(volumeDTO)
-                .build();
-    }
-
     @PUT
     @Path("{id}/status")
     public Response updateStatus(@PathParam("id") int id, VolumeDTO volumeDTO) throws MyEntityNotFoundException {

@@ -161,18 +161,23 @@ public class ParcelService {
                 .entity(parcelDTO)
                 .build();
     }
-/*
+
     @PUT
     @Path("{id}/volumes")
-    public Response updateStatus(@PathParam("id") int id, ParcelDTO parcelDTO) throws MyEntityNotFoundException {
-        if (parcelDTO == null || parcelDTO.getStatus() == null || parcelDTO.getStatus().isBlank()) {
-            return Response.status(Response.Status.BAD_REQUEST)
-                    .entity("Status is required.")
-                    .build();
+    public Response createVolume(@PathParam("id") int id, VolumeDTO volumeDTO) throws MyEntityNotFoundException, MyEntityExistsException, MyConstraintViolationException {
+        if (volumeDTO == null) {
+            return Response.status(Response.Status.BAD_REQUEST).entity("Volume data is required.").build();
         }
-        parcelBean.updateStatus(id, parcelDTO.getStatus());
-        return Response.status(Response.Status.OK)
-                .entity(parcelDTO)
+        volumeBean.create(
+                id,
+                volumeDTO.getPackagingType(),
+                volumeDTO.getNumber(),
+                volumeDTO.getStatus(),
+                volumeDTO.getProducts(),
+                volumeDTO.getSensors()
+        );
+        return Response.status(Response.Status.CREATED)
+                .entity(volumeDTO)
                 .build();
-    }*/
+    }
 }
