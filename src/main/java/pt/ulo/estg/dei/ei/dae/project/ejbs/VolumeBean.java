@@ -88,6 +88,7 @@ public class VolumeBean {
         if (volume == null) {
             throw new MyEntityNotFoundException("Volume with id " + id + " not found.");
         }
+        Parcel parcel = volume.getParcel();
 
         volume.setStatus(newStatus);
 
@@ -96,11 +97,12 @@ public class VolumeBean {
                 sensor.setStatus(false);
             }
 
-            Parcel parcel = volume.getParcel();
             boolean allDelivered = parcel.getVolumes().stream().allMatch(v -> DELIVERED_STATUS.equalsIgnoreCase(v.getStatus()));
             if (allDelivered) {
                 parcel.setStatus(DELIVERED_STATUS);
             }
+        } else {
+            parcel.setStatus(newStatus);
         }
 
         return volume;
