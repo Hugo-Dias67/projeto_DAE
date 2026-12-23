@@ -40,11 +40,13 @@ public class VolumeBean {
             throw new MyEntityExistsException("Volume with number " + number + " already exists in parcel " + parcel_id + ".");
         }
 
-        if (products != null) {
-            for (ProductDTO p : products) {
-                if (entityManager.find(Product.class, p.getId()) == null) {
-                    throw new MyEntityNotFoundException("Product with id " + p.getId() + " not found.");
-                }
+        if(products == null || products.isEmpty()) {
+            throw new IllegalArgumentException("Volume must contain at least one product.");
+        }
+
+        for (ProductDTO p : products) {
+            if (entityManager.find(Product.class, p.getId()) == null) {
+                throw new MyEntityNotFoundException("Product with id " + p.getId() + " not found.");
             }
         }
 
