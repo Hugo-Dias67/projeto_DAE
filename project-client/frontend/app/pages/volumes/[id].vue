@@ -16,6 +16,17 @@ const isManager = computed(
 );
 
 const volume = ref(null);
+const allowedStatuses = computed(() => {
+  const current = volume.value?.status?.trim().toLowerCase();
+  const idx = ORDER_STATUSES.findIndex((s) => s.toLowerCase() === current);
+  return idx === -1 ? ORDER_STATUSES : ORDER_STATUSES.slice(idx);
+});
+
+const isFinalStatus = computed(
+  () =>
+    volume.value?.status?.trim().toLowerCase() ===
+    ORDER_STATUSES[ORDER_STATUSES.length - 1].toLowerCase(),
+);
 const newStatus = ref("");
 const errorMessage = ref("");
 const statusSuccess = ref("");
@@ -252,30 +263,34 @@ onMounted(fetchVolume);
       >
         <label
           class="text-xs font-semibold uppercase tracking-wider text-slate-500"
-          >Alterar estado:</label
         >
-        <select
-          v-model="newStatus"
-          required
-          class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm outline-none focus:border-blue-500"
-        >
-          <option
-            v-if="newStatus && !ORDER_STATUSES.includes(newStatus)"
-            :value="newStatus"
-            disabled
+          Alterar estado:
+        </label>
+
+        <span v-if="isFinalStatus" class="text-sm font-medium text-emerald-700">
+          Entregue ao cliente (estado final)
+        </span>
+
+        <template v-else>
+          <select
+            v-model="newStatus"
+            required
+            class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm outline-none focus:border-blue-500"
           >
-            {{ newStatus }} (atual)
-          </option>
-          <option v-for="s in ORDER_STATUSES" :key="s" :value="s">
-            {{ s }}
-          </option>
-        </select>
-        <button
-          type="submit"
-          class="rounded-lg bg-blue-600 px-3.5 py-1.5 text-sm font-semibold text-white hover:bg-blue-700"
-        >
-          Guardar
-        </button>
+            <option v-for="s in allowedStatuses" :key="s" :value="s">
+              {{ s }}
+            </option>
+          </select>
+          <button
+            type="submit"
+            :disabled="
+              newStatus?.toLowerCase() === volume.status?.toLowerCase()
+            "
+            class="rounded-lg bg-blue-600 px-3.5 py-1.5 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
+          >
+            Guardar
+          </button>
+        </template>
       </form>
     </div>
 
