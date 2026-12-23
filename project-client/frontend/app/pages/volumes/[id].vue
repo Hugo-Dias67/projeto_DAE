@@ -19,6 +19,7 @@ const volume = ref(null);
 const newStatus = ref("");
 const errorMessage = ref("");
 const statusSuccess = ref("");
+const simulatingSensorId = ref(null);
 
 async function fetchVolume() {
   errorMessage.value = "";
@@ -74,7 +75,10 @@ function formatMeasurementValue(m) {
 function formatAlertMessage(message) {
   if (!message) return "";
   return message
-    .replace(/\s*(?:às|as|em)?\s*\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?/gi, "")
+    .replace(
+      /\s*(?:às|as|em)?\s*\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?/gi,
+      "",
+    )
     .trim();
 }
 
@@ -92,6 +96,63 @@ function formatTimestamp(raw) {
     hour: "2-digit",
     minute: "2-digit",
   });
+}
+
+function getSimulatedValue(type) {
+  switch (type?.toLowerCase()) {
+    case "temperatura":
+      return `${(-20 + Math.random() * 25).toFixed(1)} ºC`;
+    case "gps": {
+      const lat = (39.7 + (Math.random() - 0.5) * 0.1).toFixed(4);
+      const lng = (-8.8 + (Math.random() - 0.5) * 0.1).toFixed(4);
+      return `${lat}, ${lng}`;
+    }
+    case "aceleracao":
+      return `${Math.floor(5 + Math.random() * 25)} g`;
+    default:
+      return `${(Math.random() * 100).toFixed(1)}`;
+  }
+}
+
+async function simulateSensor(sensor) {
+  simulatingSensorId.value = sensor.id;
+  errorMessage.value = "";
+  statusSuccess.value = "";
+
+  const value = getSimulatedValue(sensor.type);
+  const d = new Date();
+  const pad = (n) => String(n).padStart(2, "0");
+  const timestamp = `${pad(d.getDate())}-${pad(d.getMonth() + 1)}-${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+
+  try {
+    const res = await $fetch(`${api}/sensors`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token.value}`,
+      },
+      body: {
+        sensorId: sensor.id,
+        parcelId: volume.value.parcelId,
+        volumeId: volume.value.id,
+        sensorType: sensor.type,
+        value,
+        timestamp,
+      },
+    });
+    if (sensor.type?.toLowerCase() === "gps") {
+      statusSuccess.value = `Localização "${value}" registada no sensor ${sensor.id}.`;
+    } else {
+      statusSuccess.value =
+        res?.message || `Valor "${value}" simulado no sensor ${sensor.id}.`;
+    }
+    await fetchVolume();
+  } catch (e) {
+    errorMessage.value =
+      e?.data || `Erro ao simular evento no sensor ${sensor.id}.`;
+  } finally {
+    simulatingSensorId.value = null;
+  }
 }
 
 async function toggleSensorStatus(sensor) {
@@ -335,12 +396,27 @@ onMounted(fetchVolume);
                 </span>
               </td>
               <td v-if="isManager" class="px-4 py-3 text-right">
-                <button
-                  @click="toggleSensorStatus(sensor)"
-                  class="rounded-lg border border-slate-200 bg-white px-3 py-1 text-xs font-semibold text-slate-700 transition hover:bg-slate-100"
-                >
-                  {{ sensor.status ? "Desativar" : "Ativar" }}
-                </button>
+                <div class="inline-flex items-center gap-2">
+                  <button
+                    @click="simulateSensor(sensor)"
+                    :disabled="
+                      !sensor.status || simulatingSensorId === sensor.id
+                    "
+                    class="rounded-lg border border-blue-200 bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700 transition hover:bg-blue-100 disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    {{
+                      simulatingSensorId === sensor.id
+                        ? "A simular..."
+                        : "Simular"
+                    }}
+                  </button>
+                  <button
+                    @click="toggleSensorStatus(sensor)"
+                    class="rounded-lg border border-slate-200 bg-white px-3 py-1 text-xs font-semibold text-slate-700 transition hover:bg-slate-100"
+                  >
+                    {{ sensor.status ? "Desativar" : "Ativar" }}
+                  </button>
+                </div>
               </td>
             </tr>
           </tbody>
