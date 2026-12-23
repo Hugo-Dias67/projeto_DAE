@@ -13,12 +13,14 @@ import pt.ulo.estg.dei.ei.dae.project.exceptions.MyEntityNotFoundException;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 import java.util.List;
 import java.util.stream.Collectors;
 
 @Stateless
 public class AlertBean {
 
+    private static final DateTimeFormatter TIMESTAMP_FMT = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm:ss");
     private static final DateTimeFormatter TIME_FMT = DateTimeFormatter.ofPattern("HH'h'mm");
 
     @PersistenceContext
@@ -31,12 +33,12 @@ public class AlertBean {
     private SensorBean sensorBean;
 
     @EJB
-    private MeasurementBean measurementBean;
+    private ManagerBean managerBean;
 
     @EJB
     private EmailBean emailBean;
 
-    public void create(int volume_id, String sensor_id, String value) throws MyEntityExistsException, MyEntityNotFoundException, MyBusinessRuleViolationException, MyConstraintViolationException {
+    public void create(int volume_id, String sensor_id, String value, String timestamp) throws MyEntityExistsException, MyEntityNotFoundException, MyBusinessRuleViolationException, MyConstraintViolationException {
         Volume volume = volumeBean.find(volume_id);
         if(volume == null){
             throw new MyEntityNotFoundException("Volume with id " + volume_id + " not found.");
@@ -55,25 +57,27 @@ public class AlertBean {
             throw new MyBusinessRuleViolationException("Volume " + volume_id + " has already been delivered; alert ignored.");
         }
 
-        String now = LocalDateTime.now().toString();
-        measurementBean.create(sensor_id, value, now);
-
         Parcel parcel = volume.getParcel();
         String productNames = volume.getProducts().stream().map(Product::getName).collect(Collectors.joining(", "));
         if (productNames.isBlank()) {
             throw new MyEntityNotFoundException("The parcel " + parcel.getId() + " doesn't have products.");
         }
 
-        String managerMessage = "O Volume #" + volume.getId() + " da encomenda " + parcel.getId() + " sofreu um impacto de " + value + " às " + now;
+        String finalTimestamp = (timestamp == null || timestamp.isBlank()) ? LocalDateTime.now().format(TIMESTAMP_FMT) : timestamp.trim();
+        String hour = formatHour(finalTimestamp);
 
-        String clientMessage = "O produto " + productNames + " que tinha encomendado sofreu um forte impacto.";
+        String managerMessage = buildManagerMessage(sensor.getType(), volume.getId(), parcel.getId(), sensor_id, value, hour);
+        String clientMessage = buildClientMessage(sensor.getType(), productNames, value);
+
+        String managerEmail = managerBean.find("admin").getEmail();
 
         try {
-            var alert = new Alert(managerMessage, clientMessage, now);
+            var alert = new Alert(managerMessage, clientMessage, finalTimestamp);
             volume.addAlert(alert);
             entityManager.persist(alert);
             entityManager.flush();
             emailBean.send(parcel.getClient().getEmail(), "Alerta na encomenda #" + parcel.getId(), clientMessage);
+            emailBean.send(managerEmail, "Alerta na encomenda #" + parcel.getId(), managerMessage);
         } catch (ConstraintViolationException e) {
             throw new MyConstraintViolationException(e);
         }
@@ -93,5 +97,43 @@ public class AlertBean {
             throw new MyEntityNotFoundException("Alert with id " + id + " not found");
         }
         return alert;
+    }
+
+    private String buildManagerMessage(String type, int volumeId, int parcelId, String sensorId, String value, String hour) {
+        if ("temperatura".equalsIgnoreCase(type)) {
+            return "O Volume #" + volumeId + " da encomenda " + parcelId
+                    + " registou uma temperatura fora dos limites (" + value + ") às " + hour + ".";
+        } else if ("aceleracao".equalsIgnoreCase(type)) {
+            return "O Volume #" + volumeId + " da encomenda " + parcelId
+                    + " sofreu um impacto de " + value + " às " + hour + ".";
+        } else if ("pressao".equalsIgnoreCase(type)) {
+            return "O Volume #" + volumeId + " da encomenda " + parcelId
+                    + " registou uma pressão fora dos limites (" + value + ") às " + hour + ".";
+        }
+        return "O Volume #" + volumeId + " da encomenda " + parcelId
+                + " registou um valor fora dos limites (" + value + ") no sensor " + sensorId + " às " + hour + ".";
+    }
+
+    private String buildClientMessage(String type, String productNames, String value) {
+        if ("temperatura".equalsIgnoreCase(type)) {
+            return "O produto " + productNames + " que tinha encomendado esteve sujeito a uma temperatura fora dos limites (" + value + ").";
+        } else if ("aceleracao".equalsIgnoreCase(type)) {
+            return "O produto " + productNames + " que tinha encomendado sofreu um forte impacto.";
+        } else if ("pressao".equalsIgnoreCase(type)) {
+            return "O produto " + productNames + " que tinha encomendado esteve sujeito a uma pressão fora dos limites (" + value + ").";
+        }
+        return "O produto " + productNames + " que tinha encomendado registou um alerta.";
+    }
+
+    private String formatHour(String timestamp) {
+        try {
+            return LocalDateTime.parse(timestamp, TIMESTAMP_FMT).format(TIME_FMT);
+        } catch (DateTimeParseException ignored) {
+        }
+        try {
+            return LocalDateTime.parse(timestamp).format(TIME_FMT);
+        } catch (DateTimeParseException ignored) {
+        }
+        return timestamp;
     }
 }

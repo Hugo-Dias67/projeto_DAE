@@ -37,16 +37,13 @@ public class ConfigBean {
     @EJB
     private MeasurementBean measurementBean;
 
-    @EJB
-    private AlertBean alertBean;
-
     private static final Logger logger = Logger.getLogger("ejbs.ConfigBean");
 
     @PostConstruct
     public void init() {
         try {
             // Utilizadores
-            managerBean.create("admin", "password123", "Gestor Operacional", "admin@ulo.pt");
+            managerBean.create("admin", "password123", "Gestor Operacional", "tsscatarina121@gmail.com");
             clientBean.create("maria", "teste123", "Maria Silva", "2242059@ulo.pt");
             clientBean.create("pedro", "teste123", "Pedro Dias", "pedro@mail.pt");
 
@@ -75,7 +72,7 @@ public class ConfigBean {
                     List.of(new ProductDTO(1, null, 0)),
                     List.of(new SensorDTO("sen_temp_000", "temperatura", true, 0, 0))
             );
-            measurementBean.create("sen_temp_000", "-18.0 ºC", LocalDateTime.now().minusHours(5).toString());
+            measurementBean.create("sen_temp_000", "60 ºC", LocalDateTime.now().minusHours(5).toString());
             volumeBean.updateStatus(1, VolumeBean.DELIVERED_STATUS);
 
             // Encomenda 2 (Maria - em distribuição, 2 volumes, com alerta de impacto)
@@ -94,7 +91,6 @@ public class ConfigBean {
                     )
             );
             measurementBean.create("sen_gps_001", "39.7344, -8.8210", LocalDateTime.now().minusMinutes(10).toString());
-            alertBean.create(2, "sen_ace_001","20 g");
 
             // Volume 3: Gelados em caixa isotérmica (reutiliza o produto 1)
             volumeBean.create(
