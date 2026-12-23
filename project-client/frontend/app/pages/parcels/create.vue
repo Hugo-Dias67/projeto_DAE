@@ -343,21 +343,7 @@ async function createParcel() {
                   </div>
                   <div class="flex items-center gap-2 text-xs text-slate-500">
                     <span>ID: {{ p.id }}</span>
-                    <span>·</span>
-                    <span
-                      :class="[
-                        'font-semibold',
-                        (p.quantity ?? 0) > 0
-                          ? 'text-emerald-700'
-                          : 'text-red-600',
-                      ]"
-                    >
-                      {{
-                        (p.quantity ?? 0) > 0
-                          ? `Disponível: ${p.quantity}`
-                          : "Esgotado"
-                      }}
-                    </span>
+                    
                   </div>
                 </div>
               </label>
