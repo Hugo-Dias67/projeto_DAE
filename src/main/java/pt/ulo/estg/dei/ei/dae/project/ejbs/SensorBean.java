@@ -23,12 +23,6 @@ public class SensorBean {
     private EntityManager entityManager;
 
     @EJB
-    private VolumeBean volumeBean;
-
-    @EJB
-    private EmailBean emailBean;
-
-    @EJB
     private AlertBean alertBean;
 
     @EJB
@@ -89,10 +83,7 @@ public class SensorBean {
 
             DateTimeFormatter fmt = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm:ss");
             LocalDateTime dt = LocalDateTime.parse(rawTimestamp, fmt);
-            return dt.toLocalDate().equals(LocalDate.now())
-                    ? "hoje às " + dt.format(DateTimeFormatter.ofPattern("HH'h'mm"))
-                    : "em " + dt.format(DateTimeFormatter.ofPattern("dd-MM-yyyy 'às' HH'h'mm"));
-
+            return dt.toLocalDate().equals(LocalDate.now()) ? "hoje às " + dt.format(DateTimeFormatter.ofPattern("HH'h'mm")) : "em " + dt.format(DateTimeFormatter.ofPattern("dd-MM-yyyy 'às' HH'h'mm"));
     }
 
     public void updateStatus(String id, boolean status) throws MyEntityNotFoundException {
