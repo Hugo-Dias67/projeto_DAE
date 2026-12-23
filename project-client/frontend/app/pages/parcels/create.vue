@@ -102,9 +102,7 @@ onMounted(async () => {
       }),
     ]);
 
-    clients.value = usersData.filter(
-      (u) => u.role?.toLowerCase() === "client",
-    );
+    clients.value = usersData.filter((u) => u.role?.toLowerCase() === "client");
     products.value = productsData.sort((a, b) => a.id - b.id);
     for (const p of products.value) {
       if (!productQuantities[p.id]) {
@@ -201,9 +199,7 @@ async function createParcel() {
           >
             <option value="" disabled>
               {{
-                loadingData
-                  ? "A carregar clientes..."
-                  : "Seleciona um cliente"
+                loadingData ? "A carregar clientes..." : "Seleciona um cliente"
               }}
             </option>
             <option
@@ -343,33 +339,9 @@ async function createParcel() {
                   </div>
                   <div class="flex items-center gap-2 text-xs text-slate-500">
                     <span>ID: {{ p.id }}</span>
-                    
                   </div>
                 </div>
               </label>
-
-              <div
-                v-if="selectedProducts.includes(p.id)"
-                class="mt-2.5 flex items-center justify-between gap-2 border-t border-slate-100 pt-2"
-              >
-                <label class="text-xs font-medium text-slate-600">
-                  Quantidade:
-                </label>
-                <input
-                  v-model.number="productQuantities[p.id]"
-                  type="number"
-                  min="1"
-                  :max="p.quantity"
-                  class="w-20 rounded-md border border-slate-300 bg-white px-2 py-1 text-right text-xs font-semibold outline-none focus:border-blue-500"
-                />
-              </div>
-
-              <p
-                v-if="productStockErrors[p.id]"
-                class="mt-1 text-xs font-medium text-red-600"
-              >
-                {{ productStockErrors[p.id] }}
-              </p>
             </div>
           </div>
         </div>
@@ -399,7 +371,8 @@ async function createParcel() {
               <div>
                 <div class="font-medium text-slate-900">{{ s.id }}</div>
                 <div class="text-xs text-slate-500">
-                  {{ s.type || "Sensor" }} · {{ s.status ? "Ativo" : "Inativo" }}
+                  {{ s.type || "Sensor" }} ·
+                  {{ s.status ? "Ativo" : "Inativo" }}
                 </div>
               </div>
             </label>
@@ -410,7 +383,9 @@ async function createParcel() {
       <div class="flex gap-3 pt-2">
         <button
           type="submit"
-          :disabled="loading || loadingData || !!numberError || hasProductErrors"
+          :disabled="
+            loading || loadingData || !!numberError || hasProductErrors
+          "
           class="flex-1 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:opacity-50"
         >
           {{ loading ? "A criar..." : "Criar Encomenda" }}
