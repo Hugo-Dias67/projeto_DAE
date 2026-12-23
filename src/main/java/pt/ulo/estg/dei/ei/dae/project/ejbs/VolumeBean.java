@@ -26,6 +26,9 @@ import java.util.Locale;
 public class VolumeBean {
 
     public static final String DELIVERED_STATUS = "entregue ao cliente";
+    public static final String READY_STATUS = "pronto para expedir";
+    public static final String IN_DISTRIBUTION_STATUS = "em distribuição";
+    public static final String PARTIALLY_DELIVERED_STATUS = "parcialmente entregue";
 
     private static final DateTimeFormatter TIMESTAMP_FMT = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm:ss");
 
@@ -126,7 +129,6 @@ public class VolumeBean {
         if (volume == null) {
             throw new MyEntityNotFoundException("Volume with id " + id + " not found.");
         }
-        Parcel parcel = volume.getParcel();
 
         volume.setStatus(newStatus);
 
@@ -134,16 +136,29 @@ public class VolumeBean {
             for (Sensor sensor : volume.getSensors()) {
                 sensor.setStatus(false);
             }
-
-            boolean allDelivered = parcel.getVolumes().stream().allMatch(v -> DELIVERED_STATUS.equalsIgnoreCase(v.getStatus()));
-            if (allDelivered) {
-                parcel.setStatus(DELIVERED_STATUS);
-            }
-        } else {
-            parcel.setStatus(newStatus);
         }
 
+        recalculateParcelStatus(volume.getParcel());
         return volume;
+    }
+
+    private void recalculateParcelStatus(Parcel parcel) {
+        List<Volume> volumes = parcel.getVolumes();
+        if (volumes == null || volumes.isEmpty()) {
+            return;
+        }
+
+        long deliveredCount = volumes.stream().filter(v -> DELIVERED_STATUS.equalsIgnoreCase(v.getStatus())).count();
+
+        if (deliveredCount == volumes.size()) {
+            parcel.setStatus(DELIVERED_STATUS);
+        } else if (deliveredCount > 0) {
+            parcel.setStatus(PARTIALLY_DELIVERED_STATUS);
+        } else if (volumes.stream().anyMatch(v -> IN_DISTRIBUTION_STATUS.equalsIgnoreCase(v.getStatus()))) {
+            parcel.setStatus(IN_DISTRIBUTION_STATUS);
+        } else {
+            parcel.setStatus(READY_STATUS);
+        }
     }
 
     public Volume find(int id) throws MyEntityNotFoundException {
