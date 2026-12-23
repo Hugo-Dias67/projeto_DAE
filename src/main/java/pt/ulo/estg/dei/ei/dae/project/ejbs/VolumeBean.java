@@ -44,11 +44,9 @@ public class VolumeBean {
             throw new IllegalArgumentException("Volume must contain at least one product.");
         }
 
-        if (products != null) {
-            for (ProductDTO p : products) {
-                if (entityManager.find(Product.class, p.getId()) == null) {
-                    throw new MyEntityNotFoundException("Product with id " + p.getId() + " not found.");
-                }
+        for (ProductDTO p : products) {
+            if (entityManager.find(Product.class, p.getId()) == null) {
+                throw new MyEntityNotFoundException("Product with id " + p.getId() + " not found.");
             }
         }
 
