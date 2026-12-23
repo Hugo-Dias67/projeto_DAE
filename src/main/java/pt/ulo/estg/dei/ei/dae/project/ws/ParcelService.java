@@ -124,15 +124,27 @@ public class ParcelService {
         if (parcelDTO == null) {
             return Response.status(Response.Status.BAD_REQUEST).entity("Parcel data is required.").build();
         }
-        parcelBean.create(
+        Parcel parcel = parcelBean.create(
                 parcelDTO.getStatus(),
                 parcelDTO.getExpeditionDate(),
-                parcelDTO.getClientName()
+                parcelDTO.getClientName(),
+                parcelDTO.getVolumes()
         );
 
+        ParcelDTO responseDTO = ParcelDTO.from(parcel);
+        List<VolumeDTO> volumeDTOs = new ArrayList<>();
+
+        for (Volume volume : parcel.getVolumes()) {
+            VolumeDTO volumeDTO = VolumeDTO.from(volume);
+            volumeDTO.setProducts(ProductDTO.from(volume.getProducts()));
+            volumeDTO.setSensors(SensorDTO.from(volume.getSensors()));
+            volumeDTOs.add(volumeDTO);
+        }
+
+        responseDTO.setVolumes(volumeDTOs);
 
         return Response.status(Response.Status.CREATED)
-                .entity(parcelDTO)
+                .entity(responseDTO)
                 .build();
     }
 

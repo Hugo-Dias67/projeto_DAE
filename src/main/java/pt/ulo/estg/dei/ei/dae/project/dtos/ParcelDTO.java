@@ -3,7 +3,6 @@ package pt.ulo.estg.dei.ei.dae.project.dtos;
 import pt.ulo.estg.dei.ei.dae.project.entities.Parcel;
 
 import java.io.Serializable;
-import java.time.LocalDate;
 import java.util.List;
 import java.util.stream.Collectors;
 
