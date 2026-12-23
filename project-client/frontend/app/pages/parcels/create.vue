@@ -134,7 +134,7 @@ async function createParcel() {
         Authorization: `Bearer ${token.value}`,
       },
       body: {
-        status: form.status,
+        status: "Em processamento",
         expeditionDate: form.expeditionDate,
         clientName: form.clientName,
         volumes: [
@@ -228,15 +228,13 @@ async function createParcel() {
             <label class="mb-1.5 block text-sm font-semibold text-slate-700">
               Estado Inicial
             </label>
-            <select
-              v-model="form.status"
-              required
-              class="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
-            >
-              <option v-for="s in ORDER_STATUSES" :key="s" :value="s">
-                {{ s }}
-              </option>
-            </select>
+            <input
+              type="text"
+              value="em processamento"
+              disabled
+              readonly
+              class="w-full cursor-not-allowed rounded-lg border border-slate-200 bg-slate-100 px-3.5 py-2 text-sm text-slate-600 outline-none"
+            />
           </div>
         </div>
       </div>

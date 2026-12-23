@@ -20,6 +20,7 @@ const newStatus = ref("");
 const errorMessage = ref("");
 const statusSuccess = ref("");
 const simulatingSensorId = ref(null);
+const simulatingMode = ref(null); // "normal" | "alert"
 
 async function fetchVolume() {
   errorMessage.value = "";
@@ -114,12 +115,26 @@ function getSimulatedValue(type) {
   }
 }
 
-async function simulateSensor(sensor) {
+function getAlertValue(type) {
+  switch (type?.toLowerCase()) {
+    case "temperatura":
+      return "52.0 ºC";
+    case "aceleracao":
+      return "51 g";
+    default:
+      return "1080";
+  }
+}
+
+async function simulateSensor(sensor, forceAlert = false) {
   simulatingSensorId.value = sensor.id;
+  simulatingMode.value = forceAlert ? "alert" : "normal";
   errorMessage.value = "";
   statusSuccess.value = "";
 
-  const value = getSimulatedValue(sensor.type);
+  const value = forceAlert
+    ? getAlertValue(sensor.type)
+    : getSimulatedValue(sensor.type);
   const d = new Date();
   const pad = (n) => String(n).padStart(2, "0");
   const timestamp = `${pad(d.getDate())}-${pad(d.getMonth() + 1)}-${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
@@ -142,6 +157,9 @@ async function simulateSensor(sensor) {
     });
     if (sensor.type?.toLowerCase() === "gps") {
       statusSuccess.value = `Localização "${value}" registada no sensor ${sensor.id}.`;
+    } else if (forceAlert) {
+      statusSuccess.value =
+        res?.message || `Alerta forçado com "${value}" no sensor ${sensor.id}.`;
     } else {
       statusSuccess.value =
         res?.message || `Valor "${value}" simulado no sensor ${sensor.id}.`;
@@ -152,6 +170,7 @@ async function simulateSensor(sensor) {
       e?.data || `Erro ao simular evento no sensor ${sensor.id}.`;
   } finally {
     simulatingSensorId.value = null;
+    simulatingMode.value = null;
   }
 }
 
@@ -406,16 +425,32 @@ onMounted(fetchVolume);
               <td v-if="isManager" class="px-4 py-3 text-right">
                 <div class="inline-flex items-center gap-2">
                   <button
-                    @click="simulateSensor(sensor)"
+                    @click="simulateSensor(sensor, false)"
                     :disabled="
                       !sensor.status || simulatingSensorId === sensor.id
                     "
                     class="rounded-lg border border-blue-200 bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700 transition hover:bg-blue-100 disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     {{
-                      simulatingSensorId === sensor.id
+                      simulatingSensorId === sensor.id &&
+                      simulatingMode === "normal"
                         ? "A simular..."
                         : "Simular"
+                    }}
+                  </button>
+                  <button
+                    v-if="sensor.type?.toLowerCase() !== 'gps'"
+                    @click="simulateSensor(sensor, true)"
+                    :disabled="
+                      !sensor.status || simulatingSensorId === sensor.id
+                    "
+                    class="rounded-lg border border-red-200 bg-red-50 px-3 py-1 text-xs font-semibold text-red-700 transition hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    {{
+                      simulatingSensorId === sensor.id &&
+                      simulatingMode === "alert"
+                        ? "A alertar..."
+                        : "Forçar Alerta"
                     }}
                   </button>
                   <button
