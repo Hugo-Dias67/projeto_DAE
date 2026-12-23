@@ -109,8 +109,7 @@ onMounted(async () => {
         productQuantities[p.id] = 1;
       }
     }
-    // Mostra apenas sensores que ainda não têm volume associado
-    sensors.value = sensorsData.filter((s) => !s.volumeId);
+    
   } catch (e) {
     errorMessage.value =
       e?.data || "Erro ao carregar clientes, produtos ou sensores.";
