@@ -40,6 +40,10 @@ public class VolumeBean {
             throw new MyEntityExistsException("Volume with number " + number + " already exists in parcel " + parcel_id + ".");
         }
 
+        if(products == null || products.isEmpty()) {
+            throw new IllegalArgumentException("Volume must contain at least one product.");
+        }
+
         if (products != null) {
             for (ProductDTO p : products) {
                 if (entityManager.find(Product.class, p.getId()) == null) {
