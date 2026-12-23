@@ -20,6 +20,7 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 @Stateless
 public class VolumeBean {
@@ -102,16 +103,22 @@ public class VolumeBean {
     }
 
     private String getInitialReading(String type) {
-        if ("temperatura".equalsIgnoreCase(type)) {
-            return "30000.0 ºC";
-        } else if ("aceleracao".equalsIgnoreCase(type)) {
-            return "0.0 g";
-        } else if ("pressao".equalsIgnoreCase(type)) {
-            return "1013 hPa";
-        } else if ("gps".equalsIgnoreCase(type)) {
-            return "0.0, 0.0";
+        if (type == null) {
+            return String.format(Locale.UK, "%.1f", Math.random() * 100);
         }
-        return "0";
+
+        switch (type.toLowerCase()) {
+            case "temperatura":
+                return String.format(Locale.UK, "%.1f ºC", -20 + Math.random() * 25);
+            case "gps":
+                double lat = 39.7 + (Math.random() - 0.5) * 0.1;
+                double lng = -8.8 + (Math.random() - 0.5) * 0.1;
+                return String.format(Locale.UK, "%.4f, %.4f", lat, lng);
+            case "aceleracao":
+                return (int) Math.floor(5 + Math.random() * 25) + " g";
+            default:
+                return String.format(Locale.UK, "%.1f", Math.random() * 100);
+        }
     }
 
     public Volume updateStatus(int id, String newStatus) throws MyEntityNotFoundException {
