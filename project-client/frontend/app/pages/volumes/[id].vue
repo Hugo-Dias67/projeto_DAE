@@ -283,7 +283,15 @@ onMounted(fetchVolume);
           <span class="font-medium text-slate-900">{{
             p.name || `Produto #${p.id}`
           }}</span>
-          <span class="text-xs text-slate-500">ID #{{ p.id }}</span>
+          <div class="flex items-center gap-3 text-xs text-slate-500">
+            <span
+              v-if="p.quantity !== undefined && p.quantity !== null"
+              class="rounded-full bg-slate-100 px-2.5 py-0.5 font-semibold text-slate-700"
+            >
+              Qtd: {{ p.quantity }}
+            </span>
+            <span>ID #{{ p.id }}</span>
+          </div>
         </li>
       </ul>
     </div>

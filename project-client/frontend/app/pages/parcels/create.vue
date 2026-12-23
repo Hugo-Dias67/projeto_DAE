@@ -15,7 +15,8 @@ const { token } = storeToRefs(useAuthStore());
 const clients = ref([]);
 const products = ref([]);
 const sensors = ref([]);
-const selectedProducts = ref([]);
+const selectedProducts = ref([]); // guarda os IDs dos produtos selecionados
+const productQuantities = reactive({}); // ex.: { 1: 2, 3: 1 }
 const selectedSensors = ref([]);
 
 const loadingData = ref(false);
@@ -45,6 +46,38 @@ const numberError = computed(() => {
   return null;
 });
 
+const productStockErrors = computed(() => {
+  const errors = {};
+  for (const id of selectedProducts.value) {
+    const product = products.value.find((p) => p.id === id);
+    if (!product) continue;
+    const qty = Number(productQuantities[id]);
+    const available = Number(product.quantity ?? 0);
+
+    if (!Number.isInteger(qty) || qty <= 0) {
+      errors[id] = "A quantidade deve ser pelo menos 1.";
+    } else if (qty > available) {
+      errors[id] = `Stock insuficiente (disponível: ${available}).`;
+    }
+  }
+  return errors;
+});
+
+const hasProductErrors = computed(
+  () => Object.keys(productStockErrors.value).length > 0,
+);
+
+function buildProductsPayload() {
+  return selectedProducts.value.map((id) => {
+    const product = products.value.find((p) => p.id === id);
+    return {
+      id: product.id,
+      name: product.name,
+      quantity: Number(productQuantities[id]),
+    };
+  });
+}
+
 onMounted(async () => {
   loadingData.value = true;
   try {
@@ -73,6 +106,11 @@ onMounted(async () => {
       (u) => u.role?.toLowerCase() === "client",
     );
     products.value = productsData.sort((a, b) => a.id - b.id);
+    for (const p of products.value) {
+      if (!productQuantities[p.id]) {
+        productQuantities[p.id] = 1;
+      }
+    }
     // Mostra apenas sensores que ainda não têm volume associado
     sensors.value = sensorsData.filter((s) => !s.volumeId);
   } catch (e) {
@@ -84,6 +122,11 @@ onMounted(async () => {
 });
 
 async function createParcel() {
+  if (hasProductErrors.value) {
+    errorMessage.value = "Verifica as quantidades dos produtos selecionados.";
+    return;
+  }
+
   loading.value = true;
   errorMessage.value = "";
   try {
@@ -102,7 +145,7 @@ async function createParcel() {
             number: Number(volumeForm.number),
             packagingType: volumeForm.packagingType,
             status: volumeForm.status,
-            products: selectedProducts.value,
+            products: buildProductsPayload(),
             sensors: selectedSensors.value,
           },
         ],
@@ -269,24 +312,79 @@ async function createParcel() {
             Nenhum produto disponível.
           </div>
           <div v-else class="grid grid-cols-1 gap-2 sm:grid-cols-2">
-            <label
+            <div
               v-for="p in products"
               :key="p.id"
-              class="flex cursor-pointer items-center gap-3 rounded-lg border border-slate-200 p-3 text-sm hover:bg-slate-50"
+              :class="[
+                'rounded-lg border p-3 text-sm transition',
+                (p.quantity ?? 0) <= 0
+                  ? 'border-slate-200 bg-slate-50 opacity-60'
+                  : 'border-slate-200 hover:bg-slate-50',
+              ]"
             >
-              <input
-                type="checkbox"
-                :value="p"
-                v-model="selectedProducts"
-                class="h-4 w-4 rounded border-slate-300 text-blue-600"
-              />
-              <div>
-                <div class="font-medium text-slate-900">
-                  {{ p.name || `Produto #${p.id}` }}
+              <label
+                :class="[
+                  'flex items-center gap-3',
+                  (p.quantity ?? 0) <= 0
+                    ? 'cursor-not-allowed'
+                    : 'cursor-pointer',
+                ]"
+              >
+                <input
+                  type="checkbox"
+                  :value="p.id"
+                  v-model="selectedProducts"
+                  :disabled="(p.quantity ?? 0) <= 0"
+                  class="h-4 w-4 rounded border-slate-300 text-blue-600"
+                />
+                <div class="flex-1">
+                  <div class="font-medium text-slate-900">
+                    {{ p.name || `Produto #${p.id}` }}
+                  </div>
+                  <div class="flex items-center gap-2 text-xs text-slate-500">
+                    <span>ID: {{ p.id }}</span>
+                    <span>·</span>
+                    <span
+                      :class="[
+                        'font-semibold',
+                        (p.quantity ?? 0) > 0
+                          ? 'text-emerald-700'
+                          : 'text-red-600',
+                      ]"
+                    >
+                      {{
+                        (p.quantity ?? 0) > 0
+                          ? `Disponível: ${p.quantity}`
+                          : "Esgotado"
+                      }}
+                    </span>
+                  </div>
                 </div>
-                <div class="text-xs text-slate-500">ID: {{ p.id }}</div>
+              </label>
+
+              <div
+                v-if="selectedProducts.includes(p.id)"
+                class="mt-2.5 flex items-center justify-between gap-2 border-t border-slate-100 pt-2"
+              >
+                <label class="text-xs font-medium text-slate-600">
+                  Quantidade:
+                </label>
+                <input
+                  v-model.number="productQuantities[p.id]"
+                  type="number"
+                  min="1"
+                  :max="p.quantity"
+                  class="w-20 rounded-md border border-slate-300 bg-white px-2 py-1 text-right text-xs font-semibold outline-none focus:border-blue-500"
+                />
               </div>
-            </label>
+
+              <p
+                v-if="productStockErrors[p.id]"
+                class="mt-1 text-xs font-medium text-red-600"
+              >
+                {{ productStockErrors[p.id] }}
+              </p>
+            </div>
           </div>
         </div>
 
@@ -326,7 +424,7 @@ async function createParcel() {
       <div class="flex gap-3 pt-2">
         <button
           type="submit"
-          :disabled="loading || loadingData || !!numberError"
+          :disabled="loading || loadingData || !!numberError || hasProductErrors"
           class="flex-1 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:opacity-50"
         >
           {{ loading ? "A criar..." : "Criar Encomenda" }}
