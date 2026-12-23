@@ -66,6 +66,14 @@ function logout() {
             Produtos
           </nuxt-link>
           <nuxt-link
+            v-if="user?.role === 'Client' || user?.role === 'CLIENT'"
+            to="/client/my-parcels"
+            class="text-sm font-semibold text-slate-700 hover:text-blue-600"
+            active-class="bg-blue-50 text-blue-700"
+          >
+            As Minhas Encomendas
+          </nuxt-link>
+          <nuxt-link
             v-if="!user"
             to="/auth/login"
             class="rounded-lg bg-blue-600 px-4 py-1.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700"
