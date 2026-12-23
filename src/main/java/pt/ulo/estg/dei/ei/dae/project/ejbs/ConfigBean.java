@@ -43,7 +43,7 @@ public class ConfigBean {
     public void init() {
         try {
             // Utilizadores
-            managerBean.create("admin", "password123", "Gestor Operacional", "tsscatarina121@gmail.com");
+            managerBean.create("admin", "password123", "Gestor Operacional", "fifa@mail.com");
             clientBean.create("maria", "teste123", "Maria Silva", "2242059@ulo.pt");
             clientBean.create("pedro", "teste123", "Pedro Dias", "pedro@mail.pt");
 
@@ -72,7 +72,7 @@ public class ConfigBean {
                     List.of(new ProductDTO(1, null, 0)),
                     List.of(new SensorDTO("sen_temp_000", "temperatura", true, 0, 0))
             );
-            measurementBean.create("sen_temp_000", "60 ºC", LocalDateTime.now().minusHours(5).toString());
+            measurementBean.create("sen_temp_000", "25 ºC", LocalDateTime.now().minusHours(5).toString());
             volumeBean.updateStatus(1, VolumeBean.DELIVERED_STATUS);
 
             // Encomenda 2 (Maria - em distribuição, 2 volumes, com alerta de impacto)

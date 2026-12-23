@@ -73,7 +73,10 @@ public class ParcelService {
         }
 
         parcelDTO.setVolumes(volumeDTOs);
-        return Response.ok(parcelDTO).build();
+
+        return Response.status(Response.Status.OK)
+                .entity(parcelDTO)
+                .build();
     }
 
     @GET
@@ -100,7 +103,19 @@ public class ParcelService {
             sensorDTOs.add(sensorDTO);
         }
 
-        return Response.ok(sensorDTOs).build();
+        return Response.status(Response.Status.OK)
+                .entity(sensorDTOs)
+                .build();
+    }
+
+    @GET
+    @Path("/client/{client_username}")
+    public Response getParcelSensors(@PathParam("client_username") String clientUsername) throws MyEntityNotFoundException {
+        var parcel = parcelBean.findByClient(clientUsername);
+
+        return Response.status(Response.Status.OK)
+                .entity(ParcelDTO.from(parcel))
+                .build();
     }
 
     @POST
