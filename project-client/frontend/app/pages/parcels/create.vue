@@ -94,7 +94,7 @@ onMounted(async () => {
           Authorization: `Bearer ${token.value}`,
         },
       }),
-      $fetch(`${api}/sensors`, {
+      $fetch(`${api}/sensors/disabled`, {
         headers: {
           Accept: "application/json",
           Authorization: `Bearer ${token.value}`,
@@ -109,7 +109,7 @@ onMounted(async () => {
         productQuantities[p.id] = 1;
       }
     }
-    
+    sensors.value = sensorsData;
   } catch (e) {
     errorMessage.value =
       e?.data || "Erro ao carregar clientes, produtos ou sensores.";
