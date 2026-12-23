@@ -29,7 +29,8 @@ function formatDate(raw) {
 async function fetchMyParcels() {
   const username = user.value?.username;
   if (!username) {
-    errorMessage.value = "Não foi possível identificar o utilizador autenticado.";
+    errorMessage.value =
+      "Não foi possível identificar o utilizador autenticado.";
     return;
   }
 
@@ -69,7 +70,8 @@ onMounted(fetchMyParcels);
         As Minhas Encomendas
       </h1>
       <p class="mt-1 text-sm text-slate-500">
-        Olá, {{ user?.name || user?.username }}. Aqui podes acompanhar o estado das tuas encomendas e volumes.
+        Olá, {{ user?.name || user?.username }}. Aqui podes acompanhar o estado
+        das tuas encomendas e volumes.
       </p>
     </div>
 
@@ -119,9 +121,14 @@ onMounted(fetchMyParcels);
           </span>
         </div>
 
-        <div class="mt-4 flex items-center justify-between border-t border-slate-100 pt-3">
+        <div
+          class="mt-4 flex items-center justify-between border-t border-slate-100 pt-3"
+        >
           <span class="text-xs font-medium text-slate-500">
-            {{ parcel.volumes?.length ?? 0 }} volume(s)
+            {{
+              parcel.numberOfVolumes ?? parcel.volumes?.length ?? 0
+            }}
+            volume(s)
           </span>
           <nuxt-link
             :to="`/parcels/${parcel.id}`"
