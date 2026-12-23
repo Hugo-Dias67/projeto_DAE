@@ -19,6 +19,7 @@ import pt.ulo.estg.dei.ei.dae.project.security.Authenticated;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 @Path("sensors") // This service lives at: /api/sensors/...
 @Produces({MediaType.APPLICATION_JSON})
@@ -87,15 +88,8 @@ public class SensorService {
                 sensorImpactRequestDTO.getTimestamp()
         );
 
-        var responseDTO = new SensorImpactResponseDTO(
-                sensorImpactRequestDTO.getParcelId(),
-                sensorImpactRequestDTO.getVolumeId(),
-                mensagem,
-                "Alerta registado no sistema e e-mail enviado com sucesso ao cliente."
-        );
-
-        return Response.status(Response.Status.CREATED)
-                .entity(responseDTO)
+        return Response.status(Response.Status.OK)
+                .entity(Map.of("mensagem", mensagem))
                 .build();
     }
 

@@ -24,6 +24,9 @@ public class ParcelBean {
     @EJB
     private ClientBean clientBean;
 
+    @EJB
+    private VolumeBean volumeBean;
+
     public void create(String status, String expeditionDate, String client_username) throws MyEntityNotFoundException, MyConstraintViolationException {
         Client client = clientBean.find(client_username);
         if(client == null){

@@ -110,7 +110,7 @@ public class ParcelService {
 
     @GET
     @Path("/client/{client_username}")
-    public Response getParcelSensors(@PathParam("client_username") String clientUsername) throws MyEntityNotFoundException {
+    public Response getClientParcels(@PathParam("client_username") String clientUsername) throws MyEntityNotFoundException {
         var parcel = parcelBean.findByClient(clientUsername);
 
         return Response.status(Response.Status.OK)
@@ -129,6 +129,8 @@ public class ParcelService {
                 parcelDTO.getExpeditionDate(),
                 parcelDTO.getClientName()
         );
+
+
         return Response.status(Response.Status.CREATED)
                 .entity(parcelDTO)
                 .build();
@@ -147,4 +149,18 @@ public class ParcelService {
                 .entity(parcelDTO)
                 .build();
     }
+/*
+    @PUT
+    @Path("{id}/volumes")
+    public Response updateStatus(@PathParam("id") int id, ParcelDTO parcelDTO) throws MyEntityNotFoundException {
+        if (parcelDTO == null || parcelDTO.getStatus() == null || parcelDTO.getStatus().isBlank()) {
+            return Response.status(Response.Status.BAD_REQUEST)
+                    .entity("Status is required.")
+                    .build();
+        }
+        parcelBean.updateStatus(id, parcelDTO.getStatus());
+        return Response.status(Response.Status.OK)
+                .entity(parcelDTO)
+                .build();
+    }*/
 }
