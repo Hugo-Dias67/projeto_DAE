@@ -9,12 +9,12 @@ import java.util.List;
 @Entity
 @NamedQueries({
         @NamedQuery(
-                name = "getAllSensors",
-                query = "SELECT s FROM Sensor s WHERE s.volume IS NULL ORDER BY s.id" // JPQL
+                name = "getAllActiveSensors",
+                query = "SELECT s FROM Sensor s WHERE s.status = true ORDER BY s.id" // JPQL
         ),
         @NamedQuery(
-                name = "getActiveSensors",
-                query = "SELECT s FROM Sensor s WHERE s.status = true ORDER BY s.id" // JPQL
+                name = "getDisabledSensors",
+                query = "SELECT s FROM Sensor s WHERE s.status = false AND s.volume IS NULL ORDER BY s.id" // JPQL
         ),
         @NamedQuery(
                 name = "getActiveSensorsByClient",

@@ -41,7 +41,22 @@ public class SensorService {
         var principal = securityContext.getUserPrincipal();
         var isManager = securityContext.isUserInRole("Manager");
 
-        List<Sensor> sensors = isManager ? sensorBean.findAll() : sensorBean.findActiveByClient(principal.getName());
+        List<Sensor> sensors = isManager ? sensorBean.findAllActive() : sensorBean.findActiveByClient(principal.getName());
+
+        List<SensorDTO> sensorDTOs = new ArrayList<>();
+        for (Sensor sensor : sensors) {
+            var sensorDTO = SensorDTO.from(sensor);
+            sensorDTO.setMeasurements(MeasurementDTO.from(sensor.getMeasurements()));
+            sensorDTOs.add(sensorDTO);
+        }
+
+        return sensorDTOs;
+    }
+
+    @GET
+    @Path("/disabled")
+    public List<SensorDTO> getAllDisabled() {
+        List<Sensor> sensors = sensorBean.findAllDisabled();
 
         List<SensorDTO> sensorDTOs = new ArrayList<>();
         for (Sensor sensor : sensors) {
