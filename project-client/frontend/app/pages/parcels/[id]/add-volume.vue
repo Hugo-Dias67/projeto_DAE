@@ -63,15 +63,14 @@ async function createVolume() {
   loading.value = true
   errorMessage.value = ''
   try {
-    await $fetch(`${api}/volumes`, {
-      method: 'POST',
+    await $fetch(`${api}/parcels/${route.params.id}/volumes`, {
+      method: 'PUT',
       headers: {
         'Content-Type': 'application/json',
         Authorization: `Bearer ${token.value}`,
       },
       body: {
         number: Number(form.number),
-        parcelId: Number(route.params.id),
         packagingType: form.packagingType,
         status: form.status,
         products: selectedProducts.value,

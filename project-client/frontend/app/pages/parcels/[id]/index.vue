@@ -86,26 +86,7 @@ onMounted(fetchParcel)
         </span>
       </div>
 
-      <form v-if="isManager" @submit.prevent="updateStatus" class="mt-5 flex flex-wrap items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 p-3">
-        <label class="text-xs font-semibold uppercase tracking-wider text-slate-500">Alterar estado:</label>
-        <select
-          v-model="newStatus"
-          required
-          class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm outline-none focus:border-blue-500"
-        >
-          <option
-            v-if="newStatus && !ORDER_STATUSES.includes(newStatus)"
-            :value="newStatus"
-            disabled
-          >
-            {{ newStatus }} (atual)
-          </option>
-          <option v-for="s in ORDER_STATUSES" :key="s" :value="s">{{ s }}</option>
-        </select>
-        <button type="submit" class="rounded-lg bg-blue-600 px-3.5 py-1.5 text-sm font-semibold text-white hover:bg-blue-700">
-          Guardar
-        </button>
-      </form>
+      
     </div>
 
     <div v-if="parcel" class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
