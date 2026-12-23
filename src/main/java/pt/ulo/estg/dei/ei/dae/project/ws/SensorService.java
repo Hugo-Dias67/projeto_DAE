@@ -41,7 +41,7 @@ public class SensorService {
         var principal = securityContext.getUserPrincipal();
         var isManager = securityContext.isUserInRole("Manager");
 
-        List<Sensor> sensors = isManager ? sensorBean.findAllActive() : sensorBean.findActiveByClient(principal.getName());
+        List<Sensor> sensors = isManager ? sensorBean.findAll() : sensorBean.findActiveByClient(principal.getName());
 
         List<SensorDTO> sensorDTOs = new ArrayList<>();
         for (Sensor sensor : sensors) {
