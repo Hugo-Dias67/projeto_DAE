@@ -24,7 +24,7 @@ const loading = ref(false);
 const errorMessage = ref("");
 
 const form = reactive({
-  status: "Em processamento",
+  status: "Pronto para expedir",
   expeditionDate: "",
   clientName: "",
 });
@@ -134,7 +134,7 @@ async function createParcel() {
         Authorization: `Bearer ${token.value}`,
       },
       body: {
-        status: "Em processamento",
+        status: "Pronto para expedir",
         expeditionDate: form.expeditionDate,
         clientName: form.clientName,
         volumes: [
@@ -230,7 +230,7 @@ async function createParcel() {
             </label>
             <input
               type="text"
-              value="em processamento"
+              value="Pronto para expedir"
               disabled
               readonly
               class="w-full cursor-not-allowed rounded-lg border border-slate-200 bg-slate-100 px-3.5 py-2 text-sm text-slate-600 outline-none"
