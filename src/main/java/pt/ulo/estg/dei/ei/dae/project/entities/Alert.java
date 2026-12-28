@@ -9,7 +9,7 @@ import java.time.LocalDateTime;
 @NamedQueries({
         @NamedQuery(
                 name = "getAllAlerts",
-                query = "SELECT a FROM Alert a ORDER BY a.id" // JPQL
+                query = "SELECT a FROM Alert a WHERE a.volume.status NOT LIKE 'entregue ao cliente' ORDER BY a.id" // JPQL
         )
 })
 public class Alert {

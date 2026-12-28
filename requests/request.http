@@ -31,6 +31,21 @@ Accept: text/plain
 
 
 ### Teste fifa
-GET http://localhost:8080/project/api/sensors
-Authorization: Bearer {{auth_token_maria}}
+GET http://localhost:8080/project/api/alerts
+Authorization: Bearer {{auth_token_manager}}
 Accept: application/json
+
+
+### Simular evento de impacto (Encomenda 2 - Volume 2)
+POST http://localhost:8080/project/api/sensors
+Authorization: Bearer {{auth_token_manager}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "sensorId": "sen_ace_001",
+  "parcelId": 2,
+  "volumeId": 2,
+  "value": "12 g",
+  "timestamp": "28-12-2026 12:31:00"
+}

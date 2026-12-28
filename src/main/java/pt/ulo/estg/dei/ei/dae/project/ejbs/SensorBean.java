@@ -42,7 +42,7 @@ public class SensorBean {
         }
     }
 
-    public String simulateEvent(String sensorId, int parcelId, int volumeId, String type, String value, String timeStamp) throws MyEntityExistsException, MyBusinessRuleViolationException, MyEntityNotFoundException, MyConstraintViolationException {
+    public String simulateEvent(String sensorId, int parcelId, int volumeId, String value, String timeStamp) throws MyEntityExistsException, MyBusinessRuleViolationException, MyEntityNotFoundException, MyConstraintViolationException {
         Sensor sensor = entityManager.find(Sensor.class, sensorId);
         if (sensor == null) {
             throw new MyEntityNotFoundException("Sensor with id " + sensorId + " not found.");
@@ -68,14 +68,6 @@ public class SensorBean {
         String momento = formatMomento(cleanTimestamp);
         String mensagem = String.format("o Volume #%d da encomenda %d sofreu um impacto de %s %s", volume.getId(), parcel.getId(), compactValue, momento);
 
-        if ("aceleracao".equalsIgnoreCase(type.trim())) {
-            alertBean.create(volume.getId(), sensorId, cleanValue, cleanTimestamp);
-
-            Client client = parcel.getClient();
-            if (client == null || client.getEmail() == null || client.getEmail().isBlank()) {
-                throw new IllegalArgumentException("Client for parcel " + parcelId + " has no email.");
-            }
-        }
         return mensagem;
     }
 

@@ -98,7 +98,6 @@ public class SensorService {
                 sensorImpactRequestDTO.getSensorId(),
                 sensorImpactRequestDTO.getParcelId(),
                 sensorImpactRequestDTO.getVolumeId(),
-                sensorImpactRequestDTO.getSensorType(),
                 sensorImpactRequestDTO.getValue(),
                 sensorImpactRequestDTO.getTimestamp()
         );

@@ -10,8 +10,6 @@ import jakarta.ws.rs.core.SecurityContext;
 import pt.ulo.estg.dei.ei.dae.project.dtos.*;
 import pt.ulo.estg.dei.ei.dae.project.ejbs.VolumeBean;
 import pt.ulo.estg.dei.ei.dae.project.entities.Sensor;
-import pt.ulo.estg.dei.ei.dae.project.exceptions.MyConstraintViolationException;
-import pt.ulo.estg.dei.ei.dae.project.exceptions.MyEntityExistsException;
 import pt.ulo.estg.dei.ei.dae.project.exceptions.MyEntityNotFoundException;
 import pt.ulo.estg.dei.ei.dae.project.security.Authenticated;
 

@@ -66,7 +66,7 @@ public class AlertBean {
         String finalTimestamp = (timestamp == null || timestamp.isBlank()) ? LocalDateTime.now().format(TIMESTAMP_FMT) : timestamp.trim();
         String hour = formatHour(finalTimestamp);
 
-        String managerMessage = buildManagerMessage(sensor.getType(), volume.getId(), parcel.getId(), sensor_id, value, hour);
+        String managerMessage = buildManagerMessage(sensor.getType(), volume.getNumber(), parcel.getId(), sensor_id, value, hour);
         String clientMessage = buildClientMessage(sensor.getType(), productNames, value);
 
         String managerEmail = managerBean.find("admin").getEmail();
@@ -99,18 +99,18 @@ public class AlertBean {
         return alert;
     }
 
-    private String buildManagerMessage(String type, int volumeId, int parcelId, String sensorId, String value, String hour) {
+    private String buildManagerMessage(String type, int volumeNumber, int parcelId, String sensorId, String value, String hour) {
         if ("temperatura".equalsIgnoreCase(type)) {
-            return "O Volume #" + volumeId + " da encomenda " + parcelId
+            return "O Volume #" + volumeNumber + " da encomenda " + parcelId
                     + " registou uma temperatura fora dos limites (" + value + ") às " + hour + ".";
         } else if ("aceleracao".equalsIgnoreCase(type)) {
-            return "O Volume #" + volumeId + " da encomenda " + parcelId
+            return "O Volume #" + volumeNumber + " da encomenda " + parcelId
                     + " sofreu um impacto de " + value + " às " + hour + ".";
         } else if ("pressao".equalsIgnoreCase(type)) {
-            return "O Volume #" + volumeId + " da encomenda " + parcelId
+            return "O Volume #" + volumeNumber + " da encomenda " + parcelId
                     + " registou uma pressão fora dos limites (" + value + ") às " + hour + ".";
         }
-        return "O Volume #" + volumeId + " da encomenda " + parcelId
+        return "O Volume #" + volumeNumber + " da encomenda " + parcelId
                 + " registou um valor fora dos limites (" + value + ") no sensor " + sensorId + " às " + hour + ".";
     }
 

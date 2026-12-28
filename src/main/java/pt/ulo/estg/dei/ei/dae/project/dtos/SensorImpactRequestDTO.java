@@ -6,16 +6,15 @@ public class SensorImpactRequestDTO implements Serializable {
 
     private int parcelId, volumeId;
 
-    private String sensorId, sensorType, value, timestamp;
+    private String sensorId, value, timestamp;
 
     public SensorImpactRequestDTO() {
     }
 
-    public SensorImpactRequestDTO(String sensorId, int parcelId, int volumeId, String sensorType, String value, String timestamp) {
+    public SensorImpactRequestDTO(String sensorId, int parcelId, int volumeId, String value, String timestamp) {
         this.sensorId = sensorId;
         this.parcelId = parcelId;
         this.volumeId = volumeId;
-        this.sensorType = sensorType;
         this.value = value;
         this.timestamp = timestamp;
     }
@@ -42,14 +41,6 @@ public class SensorImpactRequestDTO implements Serializable {
 
     public void setVolumeId(int volumeId) {
         this.volumeId = volumeId;
-    }
-
-    public String getSensorType() {
-        return sensorType;
-    }
-
-    public void setSensorType(String sensorType) {
-        this.sensorType = sensorType;
     }
 
     public String getValue() {
