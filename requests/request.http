@@ -31,7 +31,7 @@ Accept: text/plain
 
 
 ### Teste fifa
-GET http://localhost:8080/project/api/sensors
+GET http://localhost:8080/project/api/parcels/2
 Authorization: Bearer {{auth_token_manager}}
 Accept: application/json
 
@@ -47,6 +47,7 @@ Accept: application/json
   "clientName": "maria",
   "volumes": [
     {
+      "number": 1,
       "packagingType": "TIPO_EMBALAGEM",
       "status": "Em processamento",
       "products": [
@@ -65,11 +66,15 @@ Accept: application/json
 
 
 ### Criar volume numa encomenda (ex: Encomenda 1)
-PUT http://localhost:8080/project/api/volumes/4/status
+POST http://localhost:8080/project/api/sensors
 Authorization: Bearer {{auth_token_manager}}
 Content-Type: application/json
 Accept: application/json
 
 {
-  "status": "entregue ao cliente"
+  "sensorId": "sen_ace_001",
+  "parcelId": 2,
+  "volumeId": 2,
+  "value": "28 g",
+  "timestamp": "28-12-2026 14:11:27"
 }

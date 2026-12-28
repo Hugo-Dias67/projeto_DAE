@@ -66,7 +66,7 @@ public class SensorBean {
 
         String compactValue = cleanValue.replaceAll("\\s+", "");
         String momento = formatMomento(cleanTimestamp);
-        String mensagem = String.format("o Volume #%d da encomenda %d sofreu um impacto de %s %s", volume.getId(), parcel.getId(), compactValue, momento);
+        String mensagem = String.format("O volume #%d da encomenda %d sofreu um impacto de %s %s", volume.getNumber(), parcel.getId(), compactValue, momento);
 
         return mensagem;
     }

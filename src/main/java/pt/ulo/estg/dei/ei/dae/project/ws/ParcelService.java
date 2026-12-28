@@ -125,6 +125,7 @@ public class ParcelService {
         if (parcelDTO == null) {
             return Response.status(Response.Status.BAD_REQUEST).entity("Parcel data is required.").build();
         }
+        var isManager = securityContext.isUserInRole("Manager");
         Parcel parcel = parcelBean.create(
                 parcelDTO.getStatus(),
                 parcelDTO.getExpeditionDate(),
@@ -139,6 +140,7 @@ public class ParcelService {
             VolumeDTO volumeDTO = VolumeDTO.from(volume);
             volumeDTO.setProducts(ProductDTO.from(volume.getProducts()));
             volumeDTO.setSensors(SensorDTO.from(volume.getSensors()));
+            volumeDTO.setAlerts(AlertDTO.from(volume.getAlerts(), isManager));
             volumeDTOs.add(volumeDTO);
         }
 

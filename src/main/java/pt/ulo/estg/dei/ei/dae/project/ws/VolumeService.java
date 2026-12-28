@@ -71,7 +71,7 @@ public class VolumeService {
         }
         volumeBean.updateStatus(id, volumeDTO.getStatus());
         return Response.status(Response.Status.OK)
-                .entity(Map.of("mensagem", "Estado da encomenda atualizado para 'entregue ao cliente. Sensores desativados com sucesso"))
+                .entity(Map.of("mensagem", "Estado do volume atualizado para 'entregue ao cliente'. Sensores desativados com sucesso"))
                 .build();
     }
 }

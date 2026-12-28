@@ -60,26 +60,26 @@ public class ConfigBean {
             sensorBean.create("sen_ace_003", "aceleracao", false);
 
             // Encomenda 1 (Maria - entregue, sensor desativado automaticamente)
-            var p1 = parcelBean.create("em distribuição", "2026-10-12", "maria", null);
+            var p1 = parcelBean.create("Em distribuição", "2026-10-12", "maria", null);
             volumeBean.create(
                     p1.getId(),
                     "Isotérmica",
                     1,
-                    "em distribuição",
+                    "Em distribuição",
                     List.of(new ProductDTO(1, null, 0)),
                     List.of(new SensorDTO("sen_temp_000", "temperatura", true, 0, 0))
             );
             volumeBean.updateStatus(1, VolumeBean.DELIVERED_STATUS);
 
             // Encomenda 2 (Maria - em distribuição, 2 volumes, com alerta de impacto)
-            var p2 = parcelBean.create("em distribuição", "2026-10-10", "maria", null);
+            var p2 = parcelBean.create("Em distribuição", "2026-10-10", "maria", null);
 
             // Volume 2: Televisão ABC com GPS, aceleração e alerta de impacto
             volumeBean.create(
                     p2.getId(),
                     "Própria",
                     1,
-                    "em distribuição",
+                    "Em distribuição",
                     List.of(new ProductDTO(2, null, 0)),
                     List.of(
                             new SensorDTO("sen_gps_001", "gps", true, 0, 0),
@@ -92,18 +92,18 @@ public class ConfigBean {
                     p2.getId(),
                     "Isotérmica",
                     2,
-                    "em distribuição",
+                    "Em distribuição",
                     List.of(new ProductDTO(1, null, 0)),
                     List.of(new SensorDTO("sen_temp_001", "temperatura", true, 0, 0))
             );
 
             // Encomenda 3 (Pedro - pronto para expedir)
-            var p3 = parcelBean.create("pronto para expedir", "2026-10-14", "pedro", null);
+            var p3 = parcelBean.create("Pronto para expedir", "2026-10-14", "pedro", null);
             volumeBean.create(
                     p3.getId(),
                     "Própria",
                     1,
-                    "em distribuição",
+                    "Em distribuição",
                     List.of(
                             new ProductDTO(3, null, 0),
                             new ProductDTO(4, null, 0)
