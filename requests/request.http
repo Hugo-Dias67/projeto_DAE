@@ -32,5 +32,5 @@ Accept: text/plain
 
 ### Teste fifa
 GET http://localhost:8080/project/api/sensors
-Authorization: Bearer {{auth_token_manager}}
+Authorization: Bearer {{auth_token_maria}}
 Accept: application/json

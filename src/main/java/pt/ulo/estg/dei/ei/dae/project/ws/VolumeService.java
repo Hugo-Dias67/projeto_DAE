@@ -48,7 +48,7 @@ public class VolumeService {
 
         var volumeDTO = VolumeDTO.from(volume);
         volumeDTO.setProducts(ProductDTO.from(volume.getProducts()));
-        volumeDTO.setAlerts(AlertDTO.from(volume.getAlerts()));
+        volumeDTO.setAlerts(AlertDTO.from(volume.getAlerts(), isManager));
         List<SensorDTO> sensorDTOs = new ArrayList<>();
         for (Sensor sensor : volume.getSensors()) {
             var sensorDTO = SensorDTO.from(sensor);

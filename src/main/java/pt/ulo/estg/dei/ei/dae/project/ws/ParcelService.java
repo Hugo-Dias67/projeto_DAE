@@ -68,8 +68,7 @@ public class ParcelService {
 
         for (Volume volume : parcel.getVolumes()) {
             var volumeDTO = VolumeDTO.from(volume);
-            volumeDTO.setAlerts(AlertDTO.from(volume.getAlerts()));
-            volumeDTO.setProducts(ProductDTO.from(volume.getProducts()));
+            volumeDTO.setAlerts(AlertDTO.from(volume.getAlerts(), isManager));
             volumeDTOs.add(volumeDTO);
         }
 

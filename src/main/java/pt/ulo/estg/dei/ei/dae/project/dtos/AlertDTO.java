@@ -75,10 +75,10 @@ public class AlertDTO implements Serializable {
     }
 
     // Converts an entity Alert to a DTO Alert class
-    public static AlertDTO from(Alert alert) {
+    public static AlertDTO from(Alert alert, boolean isManager) {
         return new AlertDTO(
-                alert.getManagerMessage(),
-                alert.getClientMessage(),
+                isManager ? alert.getManagerMessage() : null,
+                isManager ? null : alert.getClientMessage(),
                 alert.getTimestamp(),
                 alert.getVolume().getId(),
                 alert.getVolume().getParcel().getId(),
@@ -87,9 +87,9 @@ public class AlertDTO implements Serializable {
     }
 
     // converts an entire list of entities into a list of DTOs
-    public static List<AlertDTO> from(List<Alert> alerts) {
+    public static List<AlertDTO> from(List<Alert> alerts, boolean isManager) {
         return alerts.stream()
-                .map(AlertDTO::from)
+                .map(alert -> AlertDTO.from(alert, isManager))
                 .collect(Collectors.toList());
     }
 }
