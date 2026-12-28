@@ -15,6 +15,7 @@ import pt.ulo.estg.dei.ei.dae.project.security.Authenticated;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 @Path("volumes") // This service lives at: /api/volumes/...
 @Produces({MediaType.APPLICATION_JSON})
@@ -70,7 +71,7 @@ public class VolumeService {
         }
         volumeBean.updateStatus(id, volumeDTO.getStatus());
         return Response.status(Response.Status.OK)
-                .entity(volumeDTO)
+                .entity(Map.of("mensagem", "Estado da encomenda atualizado para 'entregue ao cliente. Sensores desativados com sucesso"))
                 .build();
     }
 }

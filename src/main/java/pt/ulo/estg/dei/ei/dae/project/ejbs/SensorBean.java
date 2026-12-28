@@ -72,7 +72,6 @@ public class SensorBean {
     }
 
     private String formatMomento(String rawTimestamp) {
-
             DateTimeFormatter fmt = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm:ss");
             LocalDateTime dt = LocalDateTime.parse(rawTimestamp, fmt);
             return dt.toLocalDate().equals(LocalDate.now()) ? "hoje às " + dt.format(DateTimeFormatter.ofPattern("HH'h'mm")) : "em " + dt.format(DateTimeFormatter.ofPattern("dd-MM-yyyy 'às' HH'h'mm"));

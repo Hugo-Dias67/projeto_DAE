@@ -31,21 +31,45 @@ Accept: text/plain
 
 
 ### Teste fifa
-GET http://localhost:8080/project/api/alerts
+GET http://localhost:8080/project/api/sensors
 Authorization: Bearer {{auth_token_manager}}
 Accept: application/json
 
-
-### Simular evento de impacto (Encomenda 2 - Volume 2)
-POST http://localhost:8080/project/api/sensors
+### Criar encomenda
+POST http://localhost:8080/project/api/parcels
 Authorization: Bearer {{auth_token_manager}}
 Content-Type: application/json
 Accept: application/json
 
 {
-  "sensorId": "sen_ace_001",
-  "parcelId": 2,
-  "volumeId": 2,
-  "value": "12 g",
-  "timestamp": "28-12-2026 12:31:00"
+  "status": "Em processamento",
+  "expeditionDate": "2026-12-28",
+  "clientName": "maria",
+  "volumes": [
+    {
+      "packagingType": "TIPO_EMBALAGEM",
+      "status": "Em processamento",
+      "products": [
+        {
+          "id": 3
+        }
+      ],
+      "sensors": [
+        {
+          "id": "sen_temp_002"
+        }
+      ]
+    }
+  ]
+}
+
+
+### Criar volume numa encomenda (ex: Encomenda 1)
+PUT http://localhost:8080/project/api/volumes/4/status
+Authorization: Bearer {{auth_token_manager}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "status": "entregue ao cliente"
 }

@@ -57,6 +57,7 @@ public class ConfigBean {
             sensorBean.create("sen_gps_002", "gps", false);
             sensorBean.create("sen_ace_002", "aceleracao", false);
             sensorBean.create("sen_temp_002", "temperatura", false);
+            sensorBean.create("sen_ace_003", "aceleracao", false);
 
             // Encomenda 1 (Maria - entregue, sensor desativado automaticamente)
             var p1 = parcelBean.create("em distribuição", "2026-10-12", "maria", null);
