@@ -19,6 +19,57 @@ const loading = ref(false)
 const errorMessage = ref('')
 const statusSuccess = ref('')
 
+const parcelAlerts = computed(() => {
+  if (!parcel.value) return []
+
+  // Caso a API devolva os alertas diretamente em parcel.alerts
+  if (Array.isArray(parcel.value.alerts) && parcel.value.alerts.length > 0) {
+    return parcel.value.alerts
+  }
+
+  // Caso contrário, agrega os alertas de todos os volumes da encomenda
+  const list = []
+  for (const vol of parcel.value.volumes || []) {
+    if (!Array.isArray(vol.alerts)) continue
+    for (const alert of vol.alerts) {
+      list.push({
+        ...alert,
+        volumeId: vol.id,
+        volumeNumber: vol.number,
+      })
+    }
+  }
+
+  // Ordena do mais recente para o mais antigo (quando houver timestamp)
+  return list.sort((a, b) => {
+    const tA = a.timestamp ? new Date(String(a.timestamp).replace(/(\.\d{3})\d+/, '$1')).getTime() : 0
+    const tB = b.timestamp ? new Date(String(b.timestamp).replace(/(\.\d{3})\d+/, '$1')).getTime() : 0
+    return tB - tA
+  })
+})
+
+function formatAlertMessage(message) {
+  if (!message) return ''
+  return message
+    .replace(/\s*(?:às|as|em)?\s*\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?/gi, '')
+    .trim()
+}
+
+function formatTimestamp(raw) {
+  if (!raw) return '—'
+  const normalized = String(raw).replace(/(\.\d{3})\d+/, '$1')
+  const d = new Date(normalized)
+  if (isNaN(d.getTime())) return raw
+
+  return d.toLocaleString('pt-PT', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  })
+}
+
 async function fetchParcel() {
   loading.value = true
   errorMessage.value = ''
@@ -85,8 +136,56 @@ onMounted(fetchParcel)
           {{ parcel.status }}
         </span>
       </div>
+    </div>
 
-      
+    <!-- Alertas da Encomenda -->
+    <div v-if="parcel" class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+      <h2 class="text-lg font-bold text-slate-900">
+        Alertas ({{ parcelAlerts.length }})
+      </h2>
+      <p
+        v-if="parcelAlerts.length === 0"
+        class="mt-2 text-sm text-slate-400"
+      >
+        Sem alertas registados para esta encomenda.
+      </p>
+
+      <ul v-else class="mt-4 space-y-2">
+        <li
+          v-for="(alert, index) in parcelAlerts"
+          :key="index"
+          class="flex flex-wrap items-start justify-between gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800"
+        >
+          <div>
+            <div class="font-semibold">
+              {{
+                formatAlertMessage(
+                  isManager ? alert.managerMessage : alert.clientMessage
+                )
+              }}
+            </div>
+            <div class="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-red-600">
+              <nuxt-link
+                v-if="alert.volumeId"
+                :to="`/volumes/${alert.volumeId}`"
+                class="font-semibold underline hover:text-red-800"
+              >
+                Volume #{{ alert.volumeNumber }}
+              </nuxt-link>
+              <span v-if="isManager && alert.clientName">
+                · Cliente: {{ alert.clientName }}
+              </span>
+            </div>
+          </div>
+
+          <span
+            v-if="alert.timestamp"
+            class="shrink-0 rounded-lg bg-red-100 px-2.5 py-1 font-mono text-xs font-semibold text-red-900"
+          >
+            {{ formatTimestamp(alert.timestamp) }}
+          </span>
+        </li>
+      </ul>
     </div>
 
     <div v-if="parcel" class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
@@ -118,11 +217,7 @@ onMounted(fetchParcel)
             </span>
           </div>
           <p class="mt-1 text-xs text-slate-500">Embalagem: {{ vol.packagingType || '—' }}</p>
-          <p class="mt-1 text-xs text-slate-500">
-            Produtos associados: {{ vol.products?.length || 0 }}
-            <span v-if="isManager" class="ml-2 text-slate-400">(ID: #{{ vol.id }})</span>
-            
-          </p>
+
           <nuxt-link
             :to="`/volumes/${vol.id}`"
             class="mt-3 inline-block text-sm font-semibold text-blue-600 hover:text-blue-800"
