@@ -67,7 +67,7 @@ const hasProductErrors = computed(
   () => Object.keys(productStockErrors.value).length > 0,
 );
 
-function buildProductsPayload() {
+/*function buildProductsPayload() {
   return selectedProducts.value.map((id) => {
     const product = products.value.find((p) => p.id === id);
     return {
@@ -76,7 +76,7 @@ function buildProductsPayload() {
       quantity: Number(productQuantities[id]),
     };
   });
-}
+}*/
 
 onMounted(async () => {
   loadingData.value = true;
@@ -142,7 +142,7 @@ async function createParcel() {
             number: Number(volumeForm.number),
             packagingType: volumeForm.packagingType,
             status: volumeForm.status,
-            products: buildProductsPayload(),
+            products: selectedProducts.value.map((id) => ({ id })),
             sensors: selectedSensors.value,
           },
         ],

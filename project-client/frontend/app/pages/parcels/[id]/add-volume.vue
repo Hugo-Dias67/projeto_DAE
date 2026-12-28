@@ -70,7 +70,6 @@ async function createVolume() {
       },
       body: {
         number: Number(form.number),
-        parcelId: Number(route.params.id),
         packagingType: form.packagingType,
         status: form.status,
         products: selectedProducts.value,
