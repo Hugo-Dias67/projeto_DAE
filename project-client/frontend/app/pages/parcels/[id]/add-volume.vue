@@ -44,7 +44,7 @@ onMounted(async () => {
           Authorization: `Bearer ${token.value}`,
         },
       }),
-      $fetch(`${api}/sensors`, {
+      $fetch(`${api}/sensors/disabled`, {
         headers: {
           Accept: 'application/json',
           Authorization: `Bearer ${token.value}`,
