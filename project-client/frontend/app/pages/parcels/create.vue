@@ -15,8 +15,8 @@ const { token } = storeToRefs(useAuthStore());
 const clients = ref([]);
 const products = ref([]);
 const sensors = ref([]);
-const selectedProducts = ref([]); // guarda os IDs dos produtos selecionados
-const productQuantities = reactive({}); // ex.: { 1: 2, 3: 1 }
+const selectedProducts = ref([]);
+const productQuantities = reactive({});
 const selectedSensors = ref([]);
 
 const loadingData = ref(false);

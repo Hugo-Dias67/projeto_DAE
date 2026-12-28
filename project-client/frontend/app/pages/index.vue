@@ -8,9 +8,6 @@ const { user } = storeToRefs(authStore)
 <template>
   <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
     <h1 class="text-2xl font-bold tracking-tight text-slate-900">Bem-vindo ao DAE Project</h1>
-    <p class="mt-1.5 text-sm text-slate-500">
-      Painel inicial ligado à API Jakarta EE para gestão e teste de autenticação JWT.
-    </p>
 
     <div v-if="user" class="mt-6">
       <div class="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-700">
@@ -37,12 +34,6 @@ const { user } = storeToRefs(authStore)
       </div>
 
       <div class="mt-6 flex flex-wrap gap-3">
-        <nuxt-link
-          to="/auth-test"
-          class="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700"
-        >
-          Abrir API Tester
-        </nuxt-link>
         <button
           @click="authStore.logout()"
           class="rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm font-semibold text-red-600 transition hover:bg-red-100"
@@ -63,12 +54,6 @@ const { user } = storeToRefs(authStore)
           class="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700"
         >
           Fazer Login
-        </nuxt-link>
-        <nuxt-link
-          to="/auth-test"
-          class="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
-        >
-          Testar Endpoints
         </nuxt-link>
       </div>
     </div>

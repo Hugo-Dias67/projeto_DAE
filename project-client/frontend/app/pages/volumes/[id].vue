@@ -31,7 +31,7 @@ const newStatus = ref("");
 const errorMessage = ref("");
 const statusSuccess = ref("");
 const simulatingSensorId = ref(null);
-const simulatingMode = ref(null); // "normal" | "alert"
+const simulatingMode = ref(null);
 
 async function fetchVolume() {
   errorMessage.value = "";
@@ -96,7 +96,6 @@ function formatAlertMessage(message) {
 
 function formatTimestamp(raw) {
   if (!raw) return "—";
-  // Trim nanoseconds to milliseconds for maximum browser compatibility
   const normalized = String(raw).replace(/(\.\d{3})\d+/, "$1");
   const d = new Date(normalized);
   if (isNaN(d.getTime())) return raw;

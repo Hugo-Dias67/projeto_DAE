@@ -35,13 +35,6 @@ function logout() {
             Início
           </nuxt-link>
           <nuxt-link
-            to="/auth-test"
-            class="rounded-lg px-3 py-1.5 text-sm font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-900"
-            active-class="bg-blue-50 text-blue-700"
-          >
-            API Tester
-          </nuxt-link>
-          <nuxt-link
             v-if="user?.role === 'Manager' || user?.role === 'MANAGER'"
             to="/manager"
             class="rounded-lg px-3 py-1.5 text-sm font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-900"

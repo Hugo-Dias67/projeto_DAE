@@ -43,7 +43,6 @@ async function fetchMyParcels() {
         Authorization: `Bearer ${token.value}`,
       },
     });
-    // Suporta tanto uma lista (List<ParcelDTO>) como um objeto único (ParcelDTO)
     if (!data) {
       parcels.value = [];
     } else {

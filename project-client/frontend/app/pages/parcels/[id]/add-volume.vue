@@ -52,7 +52,6 @@ onMounted(async () => {
       }),
     ])
     products.value = productsData.sort((a, b) => a.id - b.id)
-    // Mostra apenas sensores que ainda não têm volume associado
     sensors.value = sensorsData.filter((s) => !s.volumeId)
   } catch (e) {
     errorMessage.value = e?.data || 'Erro ao carregar produtos ou sensores.'
