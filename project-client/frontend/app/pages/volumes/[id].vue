@@ -173,7 +173,6 @@ async function simulateSensor(sensor, forceAlert = false) {
         sensorId: sensor.id,
         parcelId: volume.value.parcelId,
         volumeId: volume.value.id,
-        sensorType: sensor.type,
         value,
         timestamp,
       },
